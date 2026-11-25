@@ -32,6 +32,8 @@ const FileMenu = ({
     onClickSaveAsCopy,
     onClickRemix,
     onStartSelectingFileUpload,
+    onClickLoadFromDrive,
+    onClickSaveToDrive,
     getSaveToComputerHandler,
     remixMessage,
     depth
@@ -161,6 +163,30 @@ const FileMenu = ({
                         </MenuItem>
                     )}</SB3Downloader>
                 </MenuSection>
+                <MenuSection>
+                    <MenuItem
+                        onClick={onClickLoadFromDrive}
+                        isDataMenuItem
+                        onParentKeyDown={handleKeyDownOpenMenu}
+                    >
+                        <FormattedMessage
+                            defaultMessage="Load from Drive"
+                            description="Menu bar item for loading a project from Google Drive"
+                            id="gui.menuBar.loadFromDrive"
+                        />
+                    </MenuItem>
+                    <MenuItem
+                        onClick={onClickSaveToDrive}
+                        isDataMenuItem
+                        onParentKeyDown={handleKeyDownOpenMenu}
+                    >
+                        <FormattedMessage
+                            defaultMessage="Save to Drive"
+                            description="Menu bar item for saving a project to Google Drive"
+                            id="gui.menuBar.saveToDrive"
+                        />
+                    </MenuItem>
+                </MenuSection>
             </MenuBarMenu>
         </button>
     );
@@ -172,6 +198,8 @@ FileMenu.propTypes = {
     canCreateCopy: PropTypes.bool.isRequired,
     canRemix: PropTypes.bool.isRequired,
     onStartSelectingFileUpload: PropTypes.func.isRequired,
+    onClickLoadFromDrive: PropTypes.func.isRequired,
+    onClickSaveToDrive: PropTypes.func.isRequired,
     onClickSave: PropTypes.func,
     onClickSaveAsCopy: PropTypes.func,
     onClickRemix: PropTypes.func,

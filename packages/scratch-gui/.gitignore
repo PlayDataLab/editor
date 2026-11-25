@@ -27,3 +27,6 @@ npm-*
 
 # for act
 .secrets
+
+# Local keys (see .env.example)
+.env

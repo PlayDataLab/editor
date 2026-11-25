@@ -46,8 +46,11 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 'createFileObjects',
                 'handleFinishedLoadingUpload',
                 'handleStartSelectingFileUpload',
+                'handleStartLoadingFromSource',
                 'handleChange',
+                'loadProjectData',
                 'onload',
+                'requestUploadIfAllowed',
                 'removeFileObjects'
             ]);
         }
@@ -62,6 +65,15 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         // step 1: this is where the upload process begins
         handleStartSelectingFileUpload () {
             this.createFileObjects(); // go to step 2
+        }
+        // alternative step 1: load a project from another source (e.g. Google Drive),
+        // reusing the same confirmation, loading screen and project state as a local upload.
+        // `source` is {name, fetchData}, where fetchData() resolves to the project data;
+        // it is only called once the user has confirmed replacing the current project.
+        handleStartLoadingFromSource (source) {
+            this.removeFileObjects();
+            this.projectSource = source;
+            this.requestUploadIfAllowed(); // go to step 4
         }
         // step 2: create a FileReader and an <input> element, and issue a
         // pseudo-click to it. That will open the file chooser dialog.
@@ -85,6 +97,13 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         // step 3: user has picked a file using the file chooser dialog.
         // We don't actually load the file here, we only decide whether to do so.
         handleChange (e) {
+            const thisFileInput = e.target;
+            if (thisFileInput.files) { // Don't attempt to load if no file was selected
+                this.fileToUpload = thisFileInput.files[0];
+                this.requestUploadIfAllowed();
+            }
+        }
+        requestUploadIfAllowed () {
             const {
                 intl,
                 isShowingWithoutId,
@@ -92,27 +111,23 @@ const SBFileUploaderHOC = function (WrappedComponent) {
                 projectChanged,
                 userOwnsProject
             } = this.props;
-            const thisFileInput = e.target;
-            if (thisFileInput.files) { // Don't attempt to load if no file was selected
-                this.fileToUpload = thisFileInput.files[0];
 
-                // If user owns the project, or user has changed the project,
-                // we must confirm with the user that they really intend to
-                // replace it. (If they don't own the project and haven't
-                // changed it, no need to confirm.)
-                let uploadAllowed = true;
-                if (userOwnsProject || (projectChanged && isShowingWithoutId)) {
-                    uploadAllowed = confirm( // eslint-disable-line no-alert
-                        intl.formatMessage(sharedMessages.replaceProjectWarning)
-                    );
-                }
-                if (uploadAllowed) {
-                    // cues step 4
-                    this.props.requestProjectUpload(loadingState);
-                } else {
-                    // skips ahead to step 7
-                    this.removeFileObjects();
-                }
+            // If user owns the project, or user has changed the project,
+            // we must confirm with the user that they really intend to
+            // replace it. (If they don't own the project and haven't
+            // changed it, no need to confirm.)
+            let uploadAllowed = true;
+            if (userOwnsProject || (projectChanged && isShowingWithoutId)) {
+                uploadAllowed = confirm( // eslint-disable-line no-alert
+                    intl.formatMessage(sharedMessages.replaceProjectWarning)
+                );
+            }
+            if (uploadAllowed) {
+                // cues step 4
+                this.props.requestProjectUpload(loadingState);
+            } else {
+                // skips ahead to step 7
+                this.removeFileObjects();
             }
         }
         // step 4 is below, in mapDispatchToProps
@@ -120,7 +135,10 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         // step 5: called from componentDidUpdate when project state shows
         // that project data has finished "uploading" into the browser
         handleFinishedLoadingUpload () {
-            if (this.fileToUpload && this.fileReader) {
+            if (this.projectSource) {
+                const {name, fetchData} = this.projectSource;
+                this.loadProjectData(Promise.resolve().then(fetchData), name);
+            } else if (this.fileToUpload && this.fileReader) {
                 // begin to read data from the file. When finished,
                 // cues step 6 using the reader's onload callback
                 this.fileReader.readAsArrayBuffer(this.fileToUpload);
@@ -134,28 +152,32 @@ const SBFileUploaderHOC = function (WrappedComponent) {
         // file upload raw data is available in the reader
         onload () {
             if (this.fileReader) {
-                this.props.onLoadingStarted();
-                const filename = this.fileToUpload && this.fileToUpload.name;
-                let loadingSuccess = false;
-                this.props.vm.loadProject(this.fileReader.result)
-                    .then(() => {
-                        if (filename) {
-                            const uploadedProjectTitle = getProjectTitleFromFilename(filename);
-                            this.props.onSetProjectTitle(uploadedProjectTitle);
-                        }
-                        loadingSuccess = true;
-                    })
-                    .catch(error => {
-                        log.warn(error);
-                        alert(this.props.intl.formatMessage(messages.loadError)); // eslint-disable-line no-alert
-                    })
-                    .then(() => {
-                        this.props.onLoadingFinished(this.props.loadingState, loadingSuccess);
-                        // go back to step 7: whether project loading succeeded
-                        // or failed, reset file objects
-                        this.removeFileObjects();
-                    });
+                this.loadProjectData(this.fileReader.result, this.fileToUpload && this.fileToUpload.name);
             }
+        }
+        // shared by local uploads and other sources; projectData may be a Promise
+        loadProjectData (projectData, filename) {
+            this.props.onLoadingStarted();
+            let loadingSuccess = false;
+            Promise.resolve(projectData)
+                .then(data => this.props.vm.loadProject(data))
+                .then(() => {
+                    if (filename) {
+                        const uploadedProjectTitle = getProjectTitleFromFilename(filename);
+                        this.props.onSetProjectTitle(uploadedProjectTitle);
+                    }
+                    loadingSuccess = true;
+                })
+                .catch(error => {
+                    log.warn(error);
+                    alert(this.props.intl.formatMessage(messages.loadError)); // eslint-disable-line no-alert
+                })
+                .then(() => {
+                    this.props.onLoadingFinished(this.props.loadingState, loadingSuccess);
+                    // go back to step 7: whether project loading succeeded
+                    // or failed, reset file objects
+                    this.removeFileObjects();
+                });
         }
         // step 7: remove the <input> element from the DOM and clear reader and
         // fileToUpload reference, so those objects can be garbage collected
@@ -167,6 +189,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             this.inputElement = null;
             this.fileReader = null;
             this.fileToUpload = null;
+            this.projectSource = null;
         }
         render () {
             const {
@@ -190,6 +213,7 @@ const SBFileUploaderHOC = function (WrappedComponent) {
             return (
                 <React.Fragment>
                     <WrappedComponent
+                        onStartLoadingFromSource={this.handleStartLoadingFromSource}
                         onStartSelectingFileUpload={this.handleStartSelectingFileUpload}
                         {...componentProps}
                     />

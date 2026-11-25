@@ -1,0 +1,9 @@
+<svg width="20px" height="20px" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>Examples</title>
+    <g fill="#FFFFFF" fill-rule="evenodd">
+        <rect x="3.5" y="10" width="3" height="6" rx="1"/>
+        <rect x="8.5" y="4" width="3" height="12" rx="1"/>
+        <rect x="13.5" y="7" width="3" height="9" rx="1"/>
+        <rect x="2" y="17" width="16" height="1.5" rx="0.75"/>
+    </g>
+</svg>

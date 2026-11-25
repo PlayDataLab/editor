@@ -32,6 +32,7 @@ import Alerts from '../../containers/alerts.jsx';
 import DragLayer from '../../containers/drag-layer.jsx';
 import ConnectionModal from '../../containers/connection-modal.jsx';
 import TelemetryModal from '../telemetry-modal/telemetry-modal.jsx';
+import ExamplesLibrary from '../../containers/examples-library.jsx';
 
 import layout, {STAGE_SIZE_MODES} from '../../lib/layout-constants';
 import {resolveStageSize} from '../../lib/screen-utils';
@@ -187,6 +188,7 @@ const GUIComponent = props => {
         onSeeCommunity,
         onShare,
         onShowPrivacyPolicy,
+        onStartLoadingFromSource,
         onStartSelectingFileUpload,
         onTelemetryModalCancel,
         onTelemetryModalOptIn,
@@ -202,6 +204,7 @@ const GUIComponent = props => {
         colorMode,
         theme,
         tipsLibraryVisible,
+        examplesLibraryVisible,
         useExternalPeripheralList,
         username,
         avatarBadge,
@@ -305,6 +308,9 @@ const GUIComponent = props => {
                             onTutorialSelect={onTutorialSelect}
                         />
                     ) : null}
+                    {examplesLibraryVisible ? (
+                        <ExamplesLibrary onStartLoadingFromSource={onStartLoadingFromSource} />
+                    ) : null}
                     {cardsVisible ? (
                         <Cards />
                     ) : null}
@@ -373,6 +379,7 @@ const GUIComponent = props => {
                             onProjectTelemetryEvent={onProjectTelemetryEvent}
                             onSeeCommunity={onSeeCommunity}
                             onShare={onShare}
+                            onStartLoadingFromSource={onStartLoadingFromSource}
                             onStartSelectingFileUpload={onStartSelectingFileUpload}
                             onToggleLoginOpen={onToggleLoginOpen}
                             userOwnsProject={userOwnsProject}
@@ -651,6 +658,7 @@ GUIComponent.propTypes = {
     onSeeCommunity: PropTypes.func,
     onShare: PropTypes.func,
     onShowPrivacyPolicy: PropTypes.func,
+    onStartLoadingFromSource: PropTypes.func,
     onStartSelectingFileUpload: PropTypes.func,
     onTabSelect: PropTypes.func,
     onTelemetryModalCancel: PropTypes.func,
@@ -672,6 +680,7 @@ GUIComponent.propTypes = {
     colorMode: PropTypes.string,
     theme: PropTypes.string,
     tipsLibraryVisible: PropTypes.bool,
+    examplesLibraryVisible: PropTypes.bool,
     useExternalPeripheralList: PropTypes.bool, // true for CDM, false for normal Scratch Link
     username: PropTypes.string,
     avatarBadge: PropTypes.number,
