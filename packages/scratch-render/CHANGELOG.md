@@ -3,6 +3,924 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.2.55](https://github.com/scratchfoundation/scratch-render/compare/v1.2.54...v1.2.55) (2024-10-22)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.283 ([0441c92](https://github.com/scratchfoundation/scratch-render/commit/0441c927215861dea3e8e94a67aa2fb4ad808a68))
+
+## [1.2.54](https://github.com/scratchfoundation/scratch-render/compare/v1.2.53...v1.2.54) (2024-10-22)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([c19a839](https://github.com/scratchfoundation/scratch-render/commit/c19a839810f7e0569b2b4278669e98f716df9c5a))
+
+## [1.2.53](https://github.com/scratchfoundation/scratch-render/compare/v1.2.52...v1.2.53) (2024-10-21)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([3e1f9ed](https://github.com/scratchfoundation/scratch-render/commit/3e1f9ed92c62c53917c7bfa0a760cf2e68e46d4a))
+* **deps:** update dependency scratch-render-fonts to v1.0.114 ([6d7e4ad](https://github.com/scratchfoundation/scratch-render/commit/6d7e4ada328a113ac28eab4660370f9a11bfa5ee))
+
+## [1.2.52](https://github.com/scratchfoundation/scratch-render/compare/v1.2.51...v1.2.52) (2024-10-21)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([d38e3b9](https://github.com/scratchfoundation/scratch-render/commit/d38e3b92319dba69cc80beda32e041521141640d))
+
+## [1.2.51](https://github.com/scratchfoundation/scratch-render/compare/v1.2.50...v1.2.51) (2024-10-20)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.282 ([c3b85ae](https://github.com/scratchfoundation/scratch-render/commit/c3b85aef796223417246f7719c3200ffb86697cc))
+
+## [1.2.50](https://github.com/scratchfoundation/scratch-render/compare/v1.2.49...v1.2.50) (2024-10-20)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([fad598f](https://github.com/scratchfoundation/scratch-render/commit/fad598f058aa69b0ca051d3430eb32f81d65a5a9))
+
+## [1.2.49](https://github.com/scratchfoundation/scratch-render/compare/v1.2.48...v1.2.49) (2024-10-19)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.281 ([80e4367](https://github.com/scratchfoundation/scratch-render/commit/80e4367fac14679049adbb6e4c732ce53442a7bb))
+
+## [1.2.48](https://github.com/scratchfoundation/scratch-render/compare/v1.2.47...v1.2.48) (2024-10-19)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([54af812](https://github.com/scratchfoundation/scratch-render/commit/54af812a24a257def8a5d179b8deb19954dfb5ed))
+
+## [1.2.47](https://github.com/scratchfoundation/scratch-render/compare/v1.2.46...v1.2.47) (2024-10-19)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([0d1388b](https://github.com/scratchfoundation/scratch-render/commit/0d1388b2401fd5ac49c7b18c02fe13a928b5655b))
+* **deps:** lock file maintenance ([61037e5](https://github.com/scratchfoundation/scratch-render/commit/61037e5234c158ad9648d2a76380b850b07430bd))
+* **deps:** lock file maintenance ([37b1db3](https://github.com/scratchfoundation/scratch-render/commit/37b1db364fc4d3a95ddb0f847bc3cf16bc869a67))
+* **deps:** lock file maintenance ([c456aa0](https://github.com/scratchfoundation/scratch-render/commit/c456aa05206c59993fd8227966ece62667da254e))
+* **deps:** lock file maintenance ([2dc3557](https://github.com/scratchfoundation/scratch-render/commit/2dc3557123c5d4e86f01cbaf0a647cfd7556bd66))
+* **deps:** update dependency scratch-storage to v2.3.280 ([0bde4be](https://github.com/scratchfoundation/scratch-render/commit/0bde4be6abd5a58abe74a5e3d092e4598151059e))
+
+## [1.2.46](https://github.com/scratchfoundation/scratch-render/compare/v1.2.45...v1.2.46) (2024-10-15)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.113 ([90f835c](https://github.com/scratchfoundation/scratch-render/commit/90f835c0b7709dd66f1bd669a8a289657db3239d))
+
+## [1.2.45](https://github.com/scratchfoundation/scratch-render/compare/v1.2.44...v1.2.45) (2024-10-15)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([5f10d56](https://github.com/scratchfoundation/scratch-render/commit/5f10d5680310b0776e96508c5b9ca60781230537))
+
+## [1.2.44](https://github.com/scratchfoundation/scratch-render/compare/v1.2.43...v1.2.44) (2024-10-14)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([b01ae0f](https://github.com/scratchfoundation/scratch-render/commit/b01ae0f6e1204f8ad6c9cbe2d72cb448290827bb))
+
+## [1.2.43](https://github.com/scratchfoundation/scratch-render/compare/v1.2.42...v1.2.43) (2024-10-13)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([ec0adf9](https://github.com/scratchfoundation/scratch-render/commit/ec0adf9bc507c1cafe1b6dbaa49f1af9fa58c2e2))
+
+## [1.2.42](https://github.com/scratchfoundation/scratch-render/compare/v1.2.41...v1.2.42) (2024-10-12)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.112 ([e9e0cde](https://github.com/scratchfoundation/scratch-render/commit/e9e0cdea1afabc6125a00a08bdd646072d4ee076))
+
+## [1.2.41](https://github.com/scratchfoundation/scratch-render/compare/v1.2.40...v1.2.41) (2024-10-12)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.278 ([cef9c57](https://github.com/scratchfoundation/scratch-render/commit/cef9c57257266a8e362a76b89a3df42f02376a54))
+
+## [1.2.40](https://github.com/scratchfoundation/scratch-render/compare/v1.2.39...v1.2.40) (2024-10-12)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([8514a31](https://github.com/scratchfoundation/scratch-render/commit/8514a317564aafda4a69d1ac066c848e5d495fb9))
+
+## [1.2.39](https://github.com/scratchfoundation/scratch-render/compare/v1.2.38...v1.2.39) (2024-10-12)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([90b7502](https://github.com/scratchfoundation/scratch-render/commit/90b7502c2f3291078b08fca76e1f1ddeeb8923a2))
+
+## [1.2.38](https://github.com/scratchfoundation/scratch-render/compare/v1.2.37...v1.2.38) (2024-10-11)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.277 ([241b7c2](https://github.com/scratchfoundation/scratch-render/commit/241b7c23a6f6f1ce24f8ce145a6c578e9bf954a4))
+
+## [1.2.37](https://github.com/scratchfoundation/scratch-render/compare/v1.2.36...v1.2.37) (2024-10-11)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([3e4cc39](https://github.com/scratchfoundation/scratch-render/commit/3e4cc395d81e84a14bbed06b67fb91e793514647))
+
+## [1.2.36](https://github.com/scratchfoundation/scratch-render/compare/v1.2.35...v1.2.36) (2024-10-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.276 ([92693b2](https://github.com/scratchfoundation/scratch-render/commit/92693b2c7820a2f99a5231011c147a98beddb234))
+
+## [1.2.35](https://github.com/scratchfoundation/scratch-render/compare/v1.2.34...v1.2.35) (2024-10-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.111 ([acb805e](https://github.com/scratchfoundation/scratch-render/commit/acb805ee7dfa08f77ef2b58891d9dcb3173b40bf))
+
+## [1.2.34](https://github.com/scratchfoundation/scratch-render/compare/v1.2.33...v1.2.34) (2024-10-10)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([0800b25](https://github.com/scratchfoundation/scratch-render/commit/0800b25e48681503635340e79214acf197d6fa75))
+
+## [1.2.33](https://github.com/scratchfoundation/scratch-render/compare/v1.2.32...v1.2.33) (2024-10-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.275 ([602c82b](https://github.com/scratchfoundation/scratch-render/commit/602c82bfb3ec3b106ce65764c1101df3e5d789b5))
+
+## [1.2.32](https://github.com/scratchfoundation/scratch-render/compare/v1.2.31...v1.2.32) (2024-10-09)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([4431607](https://github.com/scratchfoundation/scratch-render/commit/44316076b01ae718889b28cb9d6fc4d96bb036ac))
+
+## [1.2.31](https://github.com/scratchfoundation/scratch-render/compare/v1.2.30...v1.2.31) (2024-10-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.274 ([421bcf3](https://github.com/scratchfoundation/scratch-render/commit/421bcf30064fcf28eb05b86d109aad699815872d))
+
+## [1.2.30](https://github.com/scratchfoundation/scratch-render/compare/v1.2.29...v1.2.30) (2024-10-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.110 ([ecedd14](https://github.com/scratchfoundation/scratch-render/commit/ecedd14592e2af9ad2786dc01f40e61c05b4fdaa))
+
+## [1.2.29](https://github.com/scratchfoundation/scratch-render/compare/v1.2.28...v1.2.29) (2024-10-08)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([f8448d0](https://github.com/scratchfoundation/scratch-render/commit/f8448d0f07b29b335e97db42c9596da2a68a4c2f))
+
+## [1.2.28](https://github.com/scratchfoundation/scratch-render/compare/v1.2.27...v1.2.28) (2024-10-07)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([b7cf541](https://github.com/scratchfoundation/scratch-render/commit/b7cf541b0310b46fd47e5273c21f895cc2de75e0))
+
+## [1.2.27](https://github.com/scratchfoundation/scratch-render/compare/v1.2.26...v1.2.27) (2024-10-07)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([4bea090](https://github.com/scratchfoundation/scratch-render/commit/4bea090d3c4252c40802f2fd1433bce8cbb2ed2b))
+
+## [1.2.26](https://github.com/scratchfoundation/scratch-render/compare/v1.2.25...v1.2.26) (2024-10-06)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.273 ([e7949ed](https://github.com/scratchfoundation/scratch-render/commit/e7949ed961482c4c2fd1d9083fb88837251ea953))
+
+## [1.2.25](https://github.com/scratchfoundation/scratch-render/compare/v1.2.24...v1.2.25) (2024-10-06)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([9b23b88](https://github.com/scratchfoundation/scratch-render/commit/9b23b8838a690e9277569b70c3a5c6a93c1dfb7d))
+
+## [1.2.24](https://github.com/scratchfoundation/scratch-render/compare/v1.2.23...v1.2.24) (2024-10-05)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.109 ([a563bd4](https://github.com/scratchfoundation/scratch-render/commit/a563bd43ca0ac6093d55c8fb533d36cecbf3aa6a))
+
+## [1.2.23](https://github.com/scratchfoundation/scratch-render/compare/v1.2.22...v1.2.23) (2024-10-05)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([827be76](https://github.com/scratchfoundation/scratch-render/commit/827be762bff1c898e0af7947e9c08de1579c6829))
+
+## [1.2.22](https://github.com/scratchfoundation/scratch-render/compare/v1.2.21...v1.2.22) (2024-10-04)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.271 ([fc922fe](https://github.com/scratchfoundation/scratch-render/commit/fc922fe41249bc7aa24ce02d61d3053f157bc4c5))
+
+## [1.2.21](https://github.com/scratchfoundation/scratch-render/compare/v1.2.20...v1.2.21) (2024-10-04)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([1ac5212](https://github.com/scratchfoundation/scratch-render/commit/1ac521278362973c2f1275d09449a00aebb0276b))
+
+## [1.2.20](https://github.com/scratchfoundation/scratch-render/compare/v1.2.19...v1.2.20) (2024-10-04)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([ba1f8da](https://github.com/scratchfoundation/scratch-render/commit/ba1f8da8578aa34da1c253bfaa16a0ebb8eb99c0))
+
+## [1.2.19](https://github.com/scratchfoundation/scratch-render/compare/v1.2.18...v1.2.19) (2024-10-03)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.269 ([df2c002](https://github.com/scratchfoundation/scratch-render/commit/df2c00275a3455945e7b1cd0850dd661611c9bdd))
+
+## [1.2.18](https://github.com/scratchfoundation/scratch-render/compare/v1.2.17...v1.2.18) (2024-10-03)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([40e5fb7](https://github.com/scratchfoundation/scratch-render/commit/40e5fb70760f4e1989c08f06e440bb4e9c36a1e6))
+* **deps:** update dependency scratch-render-fonts to v1.0.108 ([4f5ef70](https://github.com/scratchfoundation/scratch-render/commit/4f5ef70bcc907a5aa44c79533b31b6b147f10c9a))
+
+## [1.2.17](https://github.com/scratchfoundation/scratch-render/compare/v1.2.16...v1.2.17) (2024-10-03)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([04f1ea3](https://github.com/scratchfoundation/scratch-render/commit/04f1ea3757625826f30a690b81684357e18aef62))
+
+## [1.2.16](https://github.com/scratchfoundation/scratch-render/compare/v1.2.15...v1.2.16) (2024-10-02)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.268 ([0da4723](https://github.com/scratchfoundation/scratch-render/commit/0da4723b870689838e733afa47ac4bf4ef8be955))
+
+## [1.2.15](https://github.com/scratchfoundation/scratch-render/compare/v1.2.14...v1.2.15) (2024-10-02)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([f99d826](https://github.com/scratchfoundation/scratch-render/commit/f99d826667c8b197a2978e14ea756c4df2c84c90))
+
+## [1.2.14](https://github.com/scratchfoundation/scratch-render/compare/v1.2.13...v1.2.14) (2024-10-01)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.107 ([0598e3f](https://github.com/scratchfoundation/scratch-render/commit/0598e3f929e0c7eb8504ff6f667c35ffe0214c81))
+
+## [1.2.13](https://github.com/scratchfoundation/scratch-render/compare/v1.2.12...v1.2.13) (2024-10-01)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([5c29510](https://github.com/scratchfoundation/scratch-render/commit/5c29510f3835888ab9d2c33eb6a1eccef7a9860a))
+* **deps:** update dependency scratch-storage to v2.3.266 ([a89f619](https://github.com/scratchfoundation/scratch-render/commit/a89f619af8aa0319b44d16cdc9b26d886a523f9d))
+
+## [1.2.12](https://github.com/scratchfoundation/scratch-render/compare/v1.2.11...v1.2.12) (2024-10-01)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([c95e6b2](https://github.com/scratchfoundation/scratch-render/commit/c95e6b21d8b388ba7cc3e53a78f9daeff10b229c))
+
+## [1.2.11](https://github.com/scratchfoundation/scratch-render/compare/v1.2.10...v1.2.11) (2024-09-30)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([06680b4](https://github.com/scratchfoundation/scratch-render/commit/06680b4c19e16ca032850467e794d697af68b496))
+
+## [1.2.10](https://github.com/scratchfoundation/scratch-render/compare/v1.2.9...v1.2.10) (2024-09-29)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([2f1c937](https://github.com/scratchfoundation/scratch-render/commit/2f1c937000398fcdcaeda7bd8e52c28d2c61c0e0))
+* **deps:** update dependency scratch-render-fonts to v1.0.106 ([c537150](https://github.com/scratchfoundation/scratch-render/commit/c537150048e54315442f6199083413069a9c080d))
+
+## [1.2.9](https://github.com/scratchfoundation/scratch-render/compare/v1.2.8...v1.2.9) (2024-09-29)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([5a73a62](https://github.com/scratchfoundation/scratch-render/commit/5a73a62af02fa22e5851b55b40bb48be6de6534d))
+
+## [1.2.8](https://github.com/scratchfoundation/scratch-render/compare/v1.2.7...v1.2.8) (2024-09-28)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.265 ([794fe98](https://github.com/scratchfoundation/scratch-render/commit/794fe98c3d3789406954d1406aa60fe79df4ab42))
+
+## [1.2.7](https://github.com/scratchfoundation/scratch-render/compare/v1.2.6...v1.2.7) (2024-09-28)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([3ce6b7f](https://github.com/scratchfoundation/scratch-render/commit/3ce6b7f264e6f50fea54c88ba5b4493881f125f8))
+
+## [1.2.6](https://github.com/scratchfoundation/scratch-render/compare/v1.2.5...v1.2.6) (2024-09-28)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([9a1e1ab](https://github.com/scratchfoundation/scratch-render/commit/9a1e1ab4cadf5a0b92aeabd243d7a94043c8b24b))
+
+## [1.2.5](https://github.com/scratchfoundation/scratch-render/compare/v1.2.4...v1.2.5) (2024-09-27)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([a7fff42](https://github.com/scratchfoundation/scratch-render/commit/a7fff42245f8b507acdb5d2750fa5d68050d61ac))
+* **deps:** update dependency scratch-storage to v2.3.263 ([cfa1c6e](https://github.com/scratchfoundation/scratch-render/commit/cfa1c6e6f354951301e5775700910e9a80149a5d))
+
+## [1.2.4](https://github.com/scratchfoundation/scratch-render/compare/v1.2.3...v1.2.4) (2024-09-27)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([5eb3012](https://github.com/scratchfoundation/scratch-render/commit/5eb30126b338a9a9d123151b284b50ca5c312529))
+
+## [1.2.3](https://github.com/scratchfoundation/scratch-render/compare/v1.2.2...v1.2.3) (2024-09-26)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.105 ([23e644f](https://github.com/scratchfoundation/scratch-render/commit/23e644f1e5c6cfa2b39976497107cf8fa2231ee7))
+
+## [1.2.2](https://github.com/scratchfoundation/scratch-render/compare/v1.2.1...v1.2.2) (2024-09-26)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.262 ([8c09a91](https://github.com/scratchfoundation/scratch-render/commit/8c09a91d31b2f46f336ea9785820106ce51a3b4d))
+
+## [1.2.1](https://github.com/scratchfoundation/scratch-render/compare/v1.2.0...v1.2.1) (2024-09-26)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([3743a9b](https://github.com/scratchfoundation/scratch-render/commit/3743a9b36edd76b53e52a8054df4311c743ca4c4))
+
+# [1.2.0](https://github.com/scratchfoundation/scratch-render/compare/v1.1.53...v1.2.0) (2024-09-25)
+
+
+### Features
+
+* **deps:** update dependency scratch-webpack-configuration to v1.6.0 ([94a542a](https://github.com/scratchfoundation/scratch-render/commit/94a542a3f28d360e3f20dc2156b47ea8b15e2968))
+
+## [1.1.53](https://github.com/scratchfoundation/scratch-render/compare/v1.1.52...v1.1.53) (2024-09-25)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([2d8a700](https://github.com/scratchfoundation/scratch-render/commit/2d8a700ba549f96fb5b015fc5cb7bd3db7e91ce8))
+* **deps:** update dependency scratch-storage to v2.3.261 ([af1293c](https://github.com/scratchfoundation/scratch-render/commit/af1293c690194fe4f25856d8e5e956a137d12d63))
+
+## [1.1.52](https://github.com/scratchfoundation/scratch-render/compare/v1.1.51...v1.1.52) (2024-09-25)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([88ad4ba](https://github.com/scratchfoundation/scratch-render/commit/88ad4ba83bcb7c3029590cf2382a95a2a17ddd26))
+
+## [1.1.51](https://github.com/scratchfoundation/scratch-render/compare/v1.1.50...v1.1.51) (2024-09-24)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.260 ([cc86971](https://github.com/scratchfoundation/scratch-render/commit/cc86971a7d391f616a7beb0c119407fe48171ffd))
+
+## [1.1.50](https://github.com/scratchfoundation/scratch-render/compare/v1.1.49...v1.1.50) (2024-09-24)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([fc5f2aa](https://github.com/scratchfoundation/scratch-render/commit/fc5f2aadeb2437a7787d58187f1ae0429aa61db4))
+
+## [1.1.49](https://github.com/scratchfoundation/scratch-render/compare/v1.1.48...v1.1.49) (2024-09-23)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.258 ([eb3c942](https://github.com/scratchfoundation/scratch-render/commit/eb3c942c19b31c0eb4af4c1f5f1f09b76a0962c7))
+
+## [1.1.48](https://github.com/scratchfoundation/scratch-render/compare/v1.1.47...v1.1.48) (2024-09-23)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.104 ([5c932ba](https://github.com/scratchfoundation/scratch-render/commit/5c932ba4ff8faba14d096a0bfd5471c4f2ccfd54))
+
+## [1.1.47](https://github.com/scratchfoundation/scratch-render/compare/v1.1.46...v1.1.47) (2024-09-23)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([fdf58ea](https://github.com/scratchfoundation/scratch-render/commit/fdf58ea0bb967ab9fb267210a61fceb10640d56b))
+
+## [1.1.46](https://github.com/scratchfoundation/scratch-render/compare/v1.1.45...v1.1.46) (2024-09-22)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([790f559](https://github.com/scratchfoundation/scratch-render/commit/790f559ef3fbf9ea28f4586adbb39d87e131ae5d))
+
+## [1.1.45](https://github.com/scratchfoundation/scratch-render/compare/v1.1.44...v1.1.45) (2024-09-22)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([522a45c](https://github.com/scratchfoundation/scratch-render/commit/522a45c5143148cc6d74b7eb973279fc64543bdf))
+
+## [1.1.44](https://github.com/scratchfoundation/scratch-render/compare/v1.1.43...v1.1.44) (2024-09-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.257 ([1d72650](https://github.com/scratchfoundation/scratch-render/commit/1d726505cc2a9f9c4e6432b0844bb3b3d85725b7))
+
+## [1.1.43](https://github.com/scratchfoundation/scratch-render/compare/v1.1.42...v1.1.43) (2024-09-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.103 ([e42a728](https://github.com/scratchfoundation/scratch-render/commit/e42a7282f59125fec3920c9371f6c51d02615f41))
+
+## [1.1.42](https://github.com/scratchfoundation/scratch-render/compare/v1.1.41...v1.1.42) (2024-09-21)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([cd640ba](https://github.com/scratchfoundation/scratch-render/commit/cd640ba8e33f7fdceb927403c4da3d2db35f3e95))
+
+## [1.1.41](https://github.com/scratchfoundation/scratch-render/compare/v1.1.40...v1.1.41) (2024-09-20)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.255 ([92decf1](https://github.com/scratchfoundation/scratch-render/commit/92decf166ac5fb02698c9bcb3fd8fed8e9b56e8e))
+
+## [1.1.40](https://github.com/scratchfoundation/scratch-render/compare/v1.1.39...v1.1.40) (2024-09-20)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([c435a40](https://github.com/scratchfoundation/scratch-render/commit/c435a404357e1003233f80e4558c9d4027c87ef8))
+
+## [1.1.39](https://github.com/scratchfoundation/scratch-render/compare/v1.1.38...v1.1.39) (2024-09-20)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([ff28d60](https://github.com/scratchfoundation/scratch-render/commit/ff28d604f375880f9497ccf0e8bf018a25ba8418))
+
+## [1.1.38](https://github.com/scratchfoundation/scratch-render/compare/v1.1.37...v1.1.38) (2024-09-19)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.254 ([b9810a0](https://github.com/scratchfoundation/scratch-render/commit/b9810a0a2445d648bbaf0fea88ca2c0d8a6ab3b5))
+
+## [1.1.37](https://github.com/scratchfoundation/scratch-render/compare/v1.1.36...v1.1.37) (2024-09-19)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([8954e45](https://github.com/scratchfoundation/scratch-render/commit/8954e451c27bfbc5c28d274033148ce7f2d3db6a))
+
+## [1.1.36](https://github.com/scratchfoundation/scratch-render/compare/v1.1.35...v1.1.36) (2024-09-19)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([3d6f453](https://github.com/scratchfoundation/scratch-render/commit/3d6f45340513ec643ccf5908b2603a87f800cc58))
+
+## [1.1.35](https://github.com/scratchfoundation/scratch-render/compare/v1.1.34...v1.1.35) (2024-09-18)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.102 ([70d4659](https://github.com/scratchfoundation/scratch-render/commit/70d4659251ad5d8633c727d6f0af094eea9851a6))
+
+## [1.1.34](https://github.com/scratchfoundation/scratch-render/compare/v1.1.33...v1.1.34) (2024-09-18)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.253 ([101c412](https://github.com/scratchfoundation/scratch-render/commit/101c412f3d9fa86eb6665543f1a3d63cc98fde9c))
+
+## [1.1.33](https://github.com/scratchfoundation/scratch-render/compare/v1.1.32...v1.1.33) (2024-09-18)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([cc6ca73](https://github.com/scratchfoundation/scratch-render/commit/cc6ca7396a08d57cf0f765d818c32a54d1b8a35d))
+
+## [1.1.32](https://github.com/scratchfoundation/scratch-render/compare/v1.1.31...v1.1.32) (2024-09-17)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.252 ([9e00264](https://github.com/scratchfoundation/scratch-render/commit/9e00264cc57eb7c65b6ddf2aad1d54b6670179e5))
+
+## [1.1.31](https://github.com/scratchfoundation/scratch-render/compare/v1.1.30...v1.1.31) (2024-09-17)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([ffc072a](https://github.com/scratchfoundation/scratch-render/commit/ffc072a24f60b4d090237763c800b6fe40187ff6))
+
+## [1.1.30](https://github.com/scratchfoundation/scratch-render/compare/v1.1.29...v1.1.30) (2024-09-16)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.251 ([def70f7](https://github.com/scratchfoundation/scratch-render/commit/def70f78d09b339c0ea394581ba4db258b22df20))
+
+## [1.1.29](https://github.com/scratchfoundation/scratch-render/compare/v1.1.28...v1.1.29) (2024-09-16)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.101 ([9c2a155](https://github.com/scratchfoundation/scratch-render/commit/9c2a15581184e01237e5db1c567746fd3b21e176))
+
+## [1.1.28](https://github.com/scratchfoundation/scratch-render/compare/v1.1.27...v1.1.28) (2024-09-16)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([c287a56](https://github.com/scratchfoundation/scratch-render/commit/c287a56aa887d18481ca84a414ecefc716c1ecd8))
+
+## [1.1.27](https://github.com/scratchfoundation/scratch-render/compare/v1.1.26...v1.1.27) (2024-09-15)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.250 ([01523d1](https://github.com/scratchfoundation/scratch-render/commit/01523d1c35d855769c01550204c6f2dde917b743))
+
+## [1.1.26](https://github.com/scratchfoundation/scratch-render/compare/v1.1.25...v1.1.26) (2024-09-15)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([b5b7fac](https://github.com/scratchfoundation/scratch-render/commit/b5b7fac472adf0f7cd44edb1a00fd0887cea72f0))
+
+## [1.1.25](https://github.com/scratchfoundation/scratch-render/compare/v1.1.24...v1.1.25) (2024-09-15)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([71684d3](https://github.com/scratchfoundation/scratch-render/commit/71684d3f48d0e2268ccfb646bef4b47b5b0779cc))
+
+## [1.1.24](https://github.com/scratchfoundation/scratch-render/compare/v1.1.23...v1.1.24) (2024-09-14)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.249 ([a250785](https://github.com/scratchfoundation/scratch-render/commit/a2507855737c0a57fc1231cad1f42db18b189333))
+
+## [1.1.23](https://github.com/scratchfoundation/scratch-render/compare/v1.1.22...v1.1.23) (2024-09-14)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([308745b](https://github.com/scratchfoundation/scratch-render/commit/308745b1b6be36dc922613bd03f15643a5d7f445))
+
+## [1.1.22](https://github.com/scratchfoundation/scratch-render/compare/v1.1.21...v1.1.22) (2024-09-14)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([69e23f9](https://github.com/scratchfoundation/scratch-render/commit/69e23f9b767734e59cbf05a4aa14883b37e3adee))
+
+## [1.1.21](https://github.com/scratchfoundation/scratch-render/compare/v1.1.20...v1.1.21) (2024-09-13)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.248 ([e00c7b0](https://github.com/scratchfoundation/scratch-render/commit/e00c7b0e24124564b4f9a6000ff9960b244d5d6a))
+
+## [1.1.20](https://github.com/scratchfoundation/scratch-render/compare/v1.1.19...v1.1.20) (2024-09-13)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.100 ([405dc52](https://github.com/scratchfoundation/scratch-render/commit/405dc5246fa7fed386dd15505fee2c9903ba6209))
+
+## [1.1.19](https://github.com/scratchfoundation/scratch-render/compare/v1.1.18...v1.1.19) (2024-09-13)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([20931f5](https://github.com/scratchfoundation/scratch-render/commit/20931f59d099e329d39c72bf46b094ed7b29d8bb))
+
+## [1.1.18](https://github.com/scratchfoundation/scratch-render/compare/v1.1.17...v1.1.18) (2024-09-13)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([8af4a3f](https://github.com/scratchfoundation/scratch-render/commit/8af4a3fe84fb8f2b9e65dd24bcef950a263a6de8))
+
+## [1.1.17](https://github.com/scratchfoundation/scratch-render/compare/v1.1.16...v1.1.17) (2024-09-12)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.246 ([fb633cc](https://github.com/scratchfoundation/scratch-render/commit/fb633ccf0e9be35055623d5b1253131cba3350fe))
+
+## [1.1.16](https://github.com/scratchfoundation/scratch-render/compare/v1.1.15...v1.1.16) (2024-09-12)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([10b2db5](https://github.com/scratchfoundation/scratch-render/commit/10b2db57b2795f4e7bc0f434958f16d3ee70f2e0))
+
+## [1.1.15](https://github.com/scratchfoundation/scratch-render/compare/v1.1.14...v1.1.15) (2024-09-11)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.244 ([fe32148](https://github.com/scratchfoundation/scratch-render/commit/fe32148eb3489b33f69bb7b49cab43340677b3bd))
+
+## [1.1.14](https://github.com/scratchfoundation/scratch-render/compare/v1.1.13...v1.1.14) (2024-09-11)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.99 ([4edbadd](https://github.com/scratchfoundation/scratch-render/commit/4edbadd45cf28d66ea4b27fc61e0cc33da8bc12e))
+
+## [1.1.13](https://github.com/scratchfoundation/scratch-render/compare/v1.1.12...v1.1.13) (2024-09-11)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-webpack-configuration to v1.5.1 ([81187f9](https://github.com/scratchfoundation/scratch-render/commit/81187f98fe30d45e18be0498214c1d090d10d3b5))
+
+## [1.1.12](https://github.com/scratchfoundation/scratch-render/compare/v1.1.11...v1.1.12) (2024-09-11)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([897f6b2](https://github.com/scratchfoundation/scratch-render/commit/897f6b282d64831e12f5434c5e5717c6d315e2d8))
+* **deps:** update dependency scratch-semantic-release-config to v1.0.16 ([56e0a7a](https://github.com/scratchfoundation/scratch-render/commit/56e0a7ad4529012f060393143efbbfbc95c1175a))
+
+## [1.1.11](https://github.com/scratchfoundation/scratch-render/compare/v1.1.10...v1.1.11) (2024-09-11)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([8682c96](https://github.com/scratchfoundation/scratch-render/commit/8682c96f4ea33a98557aa12d9cd0088a30011739))
+* **deps:** update dependency scratch-render-fonts to v1.0.98 ([ebe8520](https://github.com/scratchfoundation/scratch-render/commit/ebe8520c32c7787b9af3cc2a0408c2c6536ecce6))
+
+## [1.1.10](https://github.com/scratchfoundation/scratch-render/compare/v1.1.9...v1.1.10) (2024-09-11)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-semantic-release-config to v1.0.15 ([6fd958a](https://github.com/scratchfoundation/scratch-render/commit/6fd958adaedccbdd62ad38d9076314b70e1d7243))
+
+## [1.1.9](https://github.com/scratchfoundation/scratch-render/compare/v1.1.8...v1.1.9) (2024-09-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.241 ([e1b8ff8](https://github.com/scratchfoundation/scratch-render/commit/e1b8ff85e8feef3e3676bcbfaf1f5cba49d3020f))
+
+## [1.1.8](https://github.com/scratchfoundation/scratch-render/compare/v1.1.7...v1.1.8) (2024-09-10)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.97 ([3679881](https://github.com/scratchfoundation/scratch-render/commit/367988176fc5bfcca46f6c5ceccd802f674adc5b))
+
+## [1.1.7](https://github.com/scratchfoundation/scratch-render/compare/v1.1.6...v1.1.7) (2024-09-10)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([e6d0eba](https://github.com/scratchfoundation/scratch-render/commit/e6d0ebac43762c84d47d32ee2f4f59bba3320f6d))
+
+## [1.1.6](https://github.com/scratchfoundation/scratch-render/compare/v1.1.5...v1.1.6) (2024-09-10)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([8de962f](https://github.com/scratchfoundation/scratch-render/commit/8de962f0f52121ca73b4c2ec7b3e7dea4be4822c))
+
+## [1.1.5](https://github.com/scratchfoundation/scratch-render/compare/v1.1.4...v1.1.5) (2024-09-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.239 ([f28b647](https://github.com/scratchfoundation/scratch-render/commit/f28b647af1e0c0a14d2a0d2543043e52b5bf3e13))
+
+## [1.1.4](https://github.com/scratchfoundation/scratch-render/compare/v1.1.3...v1.1.4) (2024-09-09)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([8cd340c](https://github.com/scratchfoundation/scratch-render/commit/8cd340c00b074ac34a993ad698b0b313e728c5f4))
+
+## [1.1.3](https://github.com/scratchfoundation/scratch-render/compare/v1.1.2...v1.1.3) (2024-09-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.238 ([100c643](https://github.com/scratchfoundation/scratch-render/commit/100c643347b61748c68f84c3d5aaf6725b721725))
+
+## [1.1.2](https://github.com/scratchfoundation/scratch-render/compare/v1.1.1...v1.1.2) (2024-09-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.96 ([4ddc21c](https://github.com/scratchfoundation/scratch-render/commit/4ddc21c615a4a03ceae24276d9c276cb85650cc6))
+
+## [1.1.1](https://github.com/scratchfoundation/scratch-render/compare/v1.1.0...v1.1.1) (2024-09-08)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([fef38c3](https://github.com/scratchfoundation/scratch-render/commit/fef38c3f1830a2b298f99d693a8711ef8ddb0e1c))
+
+# [1.1.0](https://github.com/scratchfoundation/scratch-render/compare/v1.0.336...v1.1.0) (2024-09-07)
+
+
+### Features
+
+* **deps:** update dependency scratch-webpack-configuration to v1.5.0 ([5f490d3](https://github.com/scratchfoundation/scratch-render/commit/5f490d3057f18c28bcf1b4751c2c180541db9d42))
+
+## [1.0.336](https://github.com/scratchfoundation/scratch-render/compare/v1.0.335...v1.0.336) (2024-09-07)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.237 ([b1e03cc](https://github.com/scratchfoundation/scratch-render/commit/b1e03ccba3e629b19e13b64bb963cc7e5e0313d4))
+
+## [1.0.335](https://github.com/scratchfoundation/scratch-render/compare/v1.0.334...v1.0.335) (2024-09-07)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([55cf01e](https://github.com/scratchfoundation/scratch-render/commit/55cf01e8fd14f1818ce68691711c169455d5460e))
+
+## [1.0.334](https://github.com/scratchfoundation/scratch-render/compare/v1.0.333...v1.0.334) (2024-09-06)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.236 ([c598901](https://github.com/scratchfoundation/scratch-render/commit/c598901ce98081fe3fd16214b484ee0e183b6a66))
+
+## [1.0.333](https://github.com/scratchfoundation/scratch-render/compare/v1.0.332...v1.0.333) (2024-09-06)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.95 ([2021aa3](https://github.com/scratchfoundation/scratch-render/commit/2021aa37f70d2785977621edc3f44147ed401b6c))
+
+## [1.0.332](https://github.com/scratchfoundation/scratch-render/compare/v1.0.331...v1.0.332) (2024-09-06)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([4d69851](https://github.com/scratchfoundation/scratch-render/commit/4d69851afe7df59ce4f4b92fc2093c54b316db9e))
+
+## [1.0.331](https://github.com/scratchfoundation/scratch-render/compare/v1.0.330...v1.0.331) (2024-09-06)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([9e43a89](https://github.com/scratchfoundation/scratch-render/commit/9e43a896ccde46476aef79173fb3a30eb80a780c))
+
+## [1.0.330](https://github.com/scratchfoundation/scratch-render/compare/v1.0.329...v1.0.330) (2024-09-06)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([e8e73a5](https://github.com/scratchfoundation/scratch-render/commit/e8e73a5642d869e6241e67588bb73b861931fa90))
+
+## [1.0.329](https://github.com/scratchfoundation/scratch-render/compare/v1.0.328...v1.0.329) (2024-09-05)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([118198e](https://github.com/scratchfoundation/scratch-render/commit/118198ecda323728b904b85d2c42243607885e89))
+* **deps:** update dependency scratch-storage to v2.3.235 ([4c8bb92](https://github.com/scratchfoundation/scratch-render/commit/4c8bb92149f27815bab7de037abf2eb3a269946b))
+
+## [1.0.328](https://github.com/scratchfoundation/scratch-render/compare/v1.0.327...v1.0.328) (2024-09-05)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([4b573ed](https://github.com/scratchfoundation/scratch-render/commit/4b573edaae86db2d51b45c0ba82348cb70e3bdfc))
+
+## [1.0.327](https://github.com/scratchfoundation/scratch-render/compare/v1.0.326...v1.0.327) (2024-09-04)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([5744735](https://github.com/scratchfoundation/scratch-render/commit/5744735b2b8645a4c890811d68f6cf075329f147))
+* **deps:** update dependency scratch-storage to v2.3.234 ([4730cce](https://github.com/scratchfoundation/scratch-render/commit/4730ccef6f7fbf563a614ee719853df8645e1312))
+
+## [1.0.326](https://github.com/scratchfoundation/scratch-render/compare/v1.0.325...v1.0.326) (2024-09-04)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([cb4c088](https://github.com/scratchfoundation/scratch-render/commit/cb4c088f9af88296bf13ebe0a085ebe6b3e70e2e))
+
+## [1.0.325](https://github.com/scratchfoundation/scratch-render/compare/v1.0.324...v1.0.325) (2024-09-03)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.233 ([5badceb](https://github.com/scratchfoundation/scratch-render/commit/5badceb5643760514f77fbc552d8d8201eaa1106))
+
+## [1.0.324](https://github.com/scratchfoundation/scratch-render/compare/v1.0.323...v1.0.324) (2024-09-03)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-render-fonts to v1.0.94 ([a4f8796](https://github.com/scratchfoundation/scratch-render/commit/a4f879620c9ddde48f43b3516a135d71a6e87b53))
+
+## [1.0.323](https://github.com/scratchfoundation/scratch-render/compare/v1.0.322...v1.0.323) (2024-09-03)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([fec2886](https://github.com/scratchfoundation/scratch-render/commit/fec28868bed2fbdb2ed952491f0f3549208f99da))
+
+## [1.0.322](https://github.com/scratchfoundation/scratch-render/compare/v1.0.321...v1.0.322) (2024-09-02)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.232 ([c0abe1d](https://github.com/scratchfoundation/scratch-render/commit/c0abe1d57783f3be276e98dd459b4cd1c32d8021))
+
+## [1.0.321](https://github.com/scratchfoundation/scratch-render/compare/v1.0.320...v1.0.321) (2024-09-02)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([4efff11](https://github.com/scratchfoundation/scratch-render/commit/4efff117630973e300e7aef7978575617f38f03f))
+
+## [1.0.320](https://github.com/scratchfoundation/scratch-render/compare/v1.0.319...v1.0.320) (2024-09-01)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([933c39b](https://github.com/scratchfoundation/scratch-render/commit/933c39b363f0f6907bf8f8b60adfe73b24718cb5))
+
+## [1.0.319](https://github.com/scratchfoundation/scratch-render/compare/v1.0.318...v1.0.319) (2024-09-01)
+
+
+### Bug Fixes
+
+* **deps:** lock file maintenance ([5f1adec](https://github.com/scratchfoundation/scratch-render/commit/5f1adeca46201fdaee67cd8fe3de60ecf01e7c4d))
+
+## [1.0.318](https://github.com/scratchfoundation/scratch-render/compare/v1.0.317...v1.0.318) (2024-08-31)
+
+
+### Bug Fixes
+
+* **deps:** update dependency scratch-storage to v2.3.231 ([d18bfd9](https://github.com/scratchfoundation/scratch-render/commit/d18bfd91f5cb722b4d3f18a42bbfa5bb6cd02eab))
+
 ## [1.0.317](https://github.com/scratchfoundation/scratch-render/compare/v1.0.316...v1.0.317) (2024-08-31)
 
 
