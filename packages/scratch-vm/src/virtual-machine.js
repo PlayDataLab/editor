@@ -101,6 +101,8 @@ class Timeline {
     }
 
     async addSnapshot (runtime, timestamp) {
+        // Without a renderer (e.g. the VM running headless) there is no stage to capture.
+        if (!runtime.renderer) return null;
         const fileName = `timeline_${timestamp}.jpg`;
         const requestSnapshot = () => new Promise(resolve => {
             runtime.ioDevices.video.postData({forceTransparentPreview: true});
@@ -626,7 +628,7 @@ class VirtualMachine extends EventEmitter {
         return validationPromise
             .then(validatedInput => {
                 timeline.deserialize(validatedInput[1]);
-                this.deserializeProject(validatedInput[0], validatedInput[1]);
+                return this.deserializeProject(validatedInput[0], validatedInput[1]);
             })
             .then(() => this.runtime.handleProjectLoaded())
             .catch(error => {
@@ -1048,9 +1050,9 @@ class VirtualMachine extends EventEmitter {
      * if no costume was deleted.
      */
     deleteCostume (costumeIndex) {
-        this.emit('deleteCostume*', {name: this.editingTarget.getCostumes()[costumeIndex].name});
         const deletedCostume = this.editingTarget.deleteCostume(costumeIndex);
         if (deletedCostume) {
+            this.emit('deleteCostume*', {name: deletedCostume.name});
             const target = this.editingTarget;
             this.runtime.emitProjectChanged();
             return () => {
@@ -1158,9 +1160,9 @@ class VirtualMachine extends EventEmitter {
      */
     deleteSound (soundIndex) {
         const target = this.editingTarget;
-        this.emit('deleteSound*', {name: target.getSounds()[soundIndex].name});
         const deletedSound = this.editingTarget.deleteSound(soundIndex);
         if (deletedSound) {
+            this.emit('deleteSound*', {name: deletedSound.name});
             this.runtime.emitProjectChanged();
             const restoreFun = () => {
                 target.addSound(deletedSound);
