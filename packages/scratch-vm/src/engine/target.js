@@ -27,6 +27,7 @@ class Target extends EventEmitter {
 
         if (!blocks) {
             blocks = new Blocks(runtime);
+            blocks.origin = 'target';
         }
 
         /**
@@ -264,6 +265,7 @@ class Target extends EventEmitter {
      * Additional checks are made that the variable can be created as a cloud variable.
      */
     createVariable (id, name, type, isCloud) {
+        this.emit('createVariable*', {name: name});
         if (!Object.prototype.hasOwnProperty.call(this.variables, id)) {
             const newVariable = new Variable(id, name, type, false);
             if (isCloud && this.isStage && this.runtime.canAddCloudVariable()) {
@@ -288,6 +290,7 @@ class Target extends EventEmitter {
      * @param {boolean} minimized Whether the comment is minimized.
      */
     createComment (id, blockId, text, x, y, width, height, minimized) {
+        this.emit('createComment*');
         if (!Object.prototype.hasOwnProperty.call(this.comments, id)) {
             const newComment = new Comment(id, text, x, y,
                 width, height, minimized);
@@ -316,6 +319,8 @@ class Target extends EventEmitter {
             if (variable.id === id) {
                 const oldName = variable.name;
                 variable.name = newName;
+
+                this.emit('renameVariable*', {oldName: oldName, newName: newName});
 
                 if (this.runtime) {
                     if (variable.isCloud && this.isStage) {
@@ -366,6 +371,7 @@ class Target extends EventEmitter {
             // Get info about the variable before deleting it
             const deletedVariableName = this.variables[id].name;
             const deletedVariableWasCloud = this.variables[id].isCloud;
+            this.emit('deleteVariable*', {name: deletedVariableName});
             delete this.variables[id];
             if (this.runtime) {
                 if (deletedVariableWasCloud && this.isStage) {
@@ -374,6 +380,7 @@ class Target extends EventEmitter {
                 }
                 this.runtime.monitorBlocks.deleteBlock(id);
                 this.runtime.requestRemoveMonitor(id);
+                this.runtime.requestToolboxExtensionsUpdate();
             }
         }
     }
@@ -384,6 +391,7 @@ class Target extends EventEmitter {
      * NOTE: This does not delete any of the stage monitors like backdrop name.
      */
     deleteMonitors () {
+        this.emit('deleteMonitors*');
         this.runtime.requestRemoveMonitorByTargetId(this.id);
         let targetSpecificMonitorBlockIds;
         if (this.isStage) {

@@ -24,6 +24,8 @@ const {loadSound} = require('./import/load-sound.js');
 const {serializeSounds, serializeCostumes} = require('./serialization/serialize-assets');
 require('canvas-toBlob');
 
+require('regenerator-runtime/runtime');
+
 const RESERVED_NAMES = ['_mouse_', '_stage_', '_edge_', '_myself_', '_random_'];
 
 const CORE_EXTENSIONS = [
@@ -37,6 +39,265 @@ const CORE_EXTENSIONS = [
     // 'variables',
     // 'myBlocks'
 ];
+const eventTypes = {
+    log: 'LOG',
+    ignore: 'IGNORE',
+    schedule: 'SCHEDULE',
+    scheduledAlready: 'SCHEDULED ALREADY',
+    logSchedule: 'LOG SCHEDULED'};
+
+const TimelineVersion = '1.1';
+
+class Timeline {
+    constructor () {
+        const _timeline = this;
+        const _eventEmitterOriginalEmit = EventEmitter.prototype.emit;
+
+        this._sb3 = require('./serialization/sb3');
+        this.fileName = 'timeline.json';
+
+        this._scheduler = {PROJECT_CHANGED: null, TARGET_MOVED: null, MONITORS_UPDATE: null};
+        this.clear();
+
+        this._showDebugInfo = window.location.href.match(/[?&]timelinedebug[?&]*/) !== null;
+        this._disable = window.location.href.match(/[?&]timelinedisable[?&]*/) !== null;
+
+        if (this._disable) {
+            this.addLog(Date.now(), 'TIMELINE disabled!');
+        } else {
+            Object.assign(EventEmitter.prototype, {
+                emit: function () {
+                    _timeline.add(this, arguments);
+                    return _eventEmitterOriginalEmit.apply(this, arguments);
+                }
+            });
+        }
+    }
+
+    clear () {
+        // Clear scheduled events.
+        Object.values(this._scheduler).forEach(event => {
+            clearTimeout(event);
+        });
+        this._log = {};
+        this.addLog(Date.now(), {classname: 'TIMELINE', event: 'newProject*', version: TimelineVersion});
+        this._snapshots = [];
+        this._lastEvent = '';
+        this._ignoreDeletedBlocks = false;
+        this._projectChangedSchedule = null;
+    }
+
+    showEvent (timestamp, eventType, frame) {
+        if (this._showDebugInfo) {
+        // eslint-disable-next-line no-console
+            console.log(`[TIMELINE] ${timestamp} ${eventType} ${JSON.stringify(frame)}`);
+        }
+    }
+
+    projectIsSerializable (className, event) {
+        return (className === 'VirtualMachine' && event === 'PROJECT_CHANGED');
+    }
+
+    async addSnapshot (runtime, timestamp) {
+        const fileName = `timeline_${timestamp}.jpg`;
+        const requestSnapshot = () => new Promise(resolve => {
+            runtime.ioDevices.video.postData({forceTransparentPreview: true});
+
+            runtime.renderer.requestSnapshot(() => {
+                // Using toBlob instead of dataURItoBlob.
+                runtime.renderer.canvas.toBlob(blob => {
+                    this._snapshots.push({fileName: fileName, data: blob});
+                    resolve();
+                }, 'image/jpeg', 0.50);
+                runtime.ioDevices.video.postData({forceTransparentPreview: false});
+            });
+            runtime.renderer.draw();
+        });
+        await requestSnapshot();
+        return fileName;
+    }
+
+    addLog (timestamp, frame) {
+        // Workaround for events that happened exactly at the same timestamp.
+        while (timestamp in this._log) {
+            timestamp += 1;
+        }
+        this._log[timestamp] = frame;
+    }
+
+    async add (emitter, emitterArguments) {
+        const event = emitterArguments[0];
+        const className = emitter.constructor.name;
+        const frame = {classname: className, event: event};
+        const timestamp = Date.now();
+        if ((
+            // Variable
+            event === 'renameVariable*' ||
+            event === 'createVariable*' ||
+            event === 'deleteVariable*' ||
+            // Block
+            event === 'createBlock*' ||
+            event === 'changeBlock*' ||
+            event === 'duplicateBlock*' ||
+            event === 'deleteBlock*' ||
+            // Sprite
+            event === 'addSprite*' ||
+            event === 'renameSprite*' ||
+            event === 'duplicateSprite*' ||
+            event === 'deleteSprite*' ||
+            // Costume
+            event === 'addCostume*' ||
+            event === 'renameCostume*' ||
+            event === 'duplicateCostume*' ||
+            event === 'deleteCostume*' ||
+            // Sound
+            event === 'addSound*' ||
+            event === 'renameSound*' ||
+            event === 'duplicateSound*' ||
+            event === 'deleteSound*'
+        ) && (emitterArguments.length > 0 && typeof emitterArguments[1] === 'object')) {
+            Object.assign(frame, emitterArguments[1]);
+        }
+
+        // Ignore events while loading a project and clean up the state.
+        if (event === 'loadProject*') {
+            this.clear();
+            this._lastEvent = 'loadProject*';
+            this.showEvent(timestamp, eventTypes.ignore, frame);
+            return;
+        }
+        if (this._lastEvent === 'loadProject*' && event !== 'workspaceUpdate') {
+            this.showEvent(timestamp, eventTypes.ignore, frame);
+            return;
+        }
+
+        // The blocks are recreated in some cases, for instance when
+        // we choose different tabs (code, backdrops/costumes and sounds).
+        if (event === 'workspaceUpdate') {
+            this._ignoreDeletedBlocks = true;
+        }
+        if (event === 'BLOCK_DRAG_UPDATE') {
+            this._ignoreDeletedBlocks = false;
+        }
+        if (this._ignoreDeletedBlocks && event === 'deleteBlock*') {
+            this.showEvent(timestamp, eventTypes.ignore, frame);
+            return;
+        }
+
+        let eventType = eventTypes.log;
+        // Events ignored.
+        if ((event === this._lastEvent) ||
+            (event === 'TOOLBOX_EXTENSIONS_NEED_UPDATE') ||
+            (className === 'Runtime' && event === 'PROJECT_CHANGED') ||
+
+            // Clone events.
+            (emitterArguments.length >= 2 && emitterArguments[1] !== null &&
+                typeof emitterArguments[1] === 'object' &&
+                emitterArguments[1].constructor.name === 'RenderedTarget' &&
+                !emitterArguments[1].isOriginal) ||
+
+            // Stop any threads acting on the target.
+            (className === 'Runtime' && event === 'STOP_FOR_TARGET') ||
+
+            (className === 'Runtime' && event === 'TARGETS_UPDATE') ||
+            (className === 'VirtualMachine' && event === 'targetsUpdate') ||
+            (className === 'RenderedTarget' && event === 'EVENT_TARGET_VISUAL_CHANGE')) {
+            eventType = eventTypes.ignore;
+        }
+        // Never ignore this events, even if they just happend before.
+        if (event === 'createBlock*' ||
+            event === 'deleteBlock*' ||
+            event === 'duplicateBlock*' ||
+            event === 'saveProjectSb3*'
+        ) {
+            eventType = eventTypes.log;
+        }
+        // Events scheduled.
+        if ((eventType !== eventTypes.ignore || this.projectIsSerializable(className, event)) &&
+            (typeof this._scheduler[event] !== 'undefined')) {
+            if (this._scheduler[event]) {
+                eventType = eventTypes.scheduledAlready;
+                clearTimeout(this._scheduler[event]);
+            } else {
+                eventType = eventTypes.schedule;
+            }
+            this._scheduler[event] = setTimeout(() => {
+                this.addLog(timestamp, frame);
+                // To avoid a long message output, show the log before adding project to the frame.
+                this.showEvent(timestamp, eventTypes.logSchedule, frame);
+                // PROJECT_CHANGE event.
+                if (this.projectIsSerializable(className, event)) {
+                    frame.project = this._sb3.serialize(emitter.runtime);
+                }
+                this._scheduler[event] = null;
+            }, 5000);
+        }
+        // Events logged.
+        if (eventType === eventTypes.log) {
+            this.addLog(timestamp, frame);
+            if (
+                (className === 'VirtualMachine' && event === 'greenFlag*') ||
+                // Event Triggered when the stop button is clicked.
+                (className === 'VirtualMachine' && event === 'stopAll*')) {
+                frame.fileName = await this.addSnapshot(emitter.runtime, timestamp);
+            } else if (
+                // Event Triggered when no more blocks are running.
+                (className === 'Runtime' && event === 'PROJECT_RUN_STOP') ||
+                (className === 'Runtime' && event === 'saveProjectSb3*')) {
+                frame.fileName = await this.addSnapshot(emitter, timestamp);
+            }
+        }
+        this._lastEvent = event;
+        this.showEvent(timestamp, eventType, frame);
+    }
+
+    export () {
+        return StringUtil.stringify(this._log);
+    }
+
+    import (timelineJson) {
+        this._log = JSON.parse(timelineJson);
+    }
+
+    async exportSnapshots (runtime) {
+        const assetDescs = [];
+        await this.add(runtime, ['saveProjectSb3*']);
+        this._snapshots.forEach(snapshot => {
+            assetDescs.push({fileName: snapshot.fileName, fileContent: snapshot.data});
+        });
+        return assetDescs;
+    }
+
+    importSnapshot (fileName, blob) {
+        this._snapshots.push({fileName: fileName, data: blob});
+    }
+
+    deserialize (zip) {
+        if (zip && zip.files.hasOwnProperty(this.fileName)) {
+            const snapshotPromisses = [];
+            const snapshotFiles = zip.file(/timeline_\d+\.jpg/);
+            snapshotFiles.forEach(zipObject => snapshotPromisses.push(zipObject.async('uint8array')));
+
+            Promise.all(snapshotPromisses)
+                .then(promises => {
+                    promises.forEach((data, index) => {
+                        this.importSnapshot(snapshotFiles[index].name, data);
+                    });
+                });
+
+            zip.file(this.fileName)
+                .async('string')
+                .then(timelineJson => {
+                    this.import(timelineJson);
+                    const frame = {classname: 'TIMELINE', event: 'projectLoaded*', version: TimelineVersion};
+                    const timestamp = Date.now();
+                    this.addLog(timestamp, frame);
+                    this.showEvent(timestamp, eventTypes.log, frame);
+                });
+        }
+    }
+}
+const timeline = new Timeline();
 
 /**
  * Handles connections between blocks, stage, and extensions.
@@ -171,6 +432,7 @@ class VirtualMachine extends EventEmitter {
      * Start running the VM - do this before anything else.
      */
     start () {
+        this.emit('start*');
         this.runtime.start();
     }
 
@@ -186,6 +448,7 @@ class VirtualMachine extends EventEmitter {
      * "Green flag" handler - start all threads starting with a green flag.
      */
     greenFlag () {
+        this.emit('greenFlag*');
         this.runtime.greenFlag();
     }
 
@@ -195,6 +458,7 @@ class VirtualMachine extends EventEmitter {
      * @param {boolean} turboModeOn Whether turbo mode should be set.
      */
     setTurboMode (turboModeOn) {
+        this.emit('setTurboMode*');
         this.runtime.turboMode = !!turboModeOn;
         if (this.runtime.turboMode) {
             this.emit(Runtime.TURBO_MODE_ON);
@@ -216,6 +480,7 @@ class VirtualMachine extends EventEmitter {
      * Stop all threads and running activities.
      */
     stopAll () {
+        this.emit('stopAll*');
         this.runtime.stopAll();
     }
 
@@ -223,6 +488,7 @@ class VirtualMachine extends EventEmitter {
      * Clear out current running project data.
      */
     clear () {
+        this.emit('clear*');
         this.runtime.dispose();
         this.editingTarget = null;
         this.emitTargetsUpdate(false /* Don't emit project change */);
@@ -270,6 +536,7 @@ class VirtualMachine extends EventEmitter {
      * @param {string} extensionId - the id of the extension.
      */
     scanForPeripheral (extensionId) {
+        this.emit('scanForPeripheral*');
         this.runtime.scanForPeripheral(extensionId);
     }
 
@@ -279,6 +546,7 @@ class VirtualMachine extends EventEmitter {
      * @param {number} peripheralId - the id of the peripheral.
      */
     connectPeripheral (extensionId, peripheralId) {
+        this.emit('connectPeripheral*');
         this.runtime.connectPeripheral(extensionId, peripheralId);
     }
 
@@ -287,6 +555,7 @@ class VirtualMachine extends EventEmitter {
      * @param {string} extensionId - the id of the extension.
      */
     disconnectPeripheral (extensionId) {
+        this.emit('disconnectPeripheral*');
         this.runtime.disconnectPeripheral(extensionId);
     }
 
@@ -305,6 +574,7 @@ class VirtualMachine extends EventEmitter {
      * @return {!Promise} Promise that resolves after targets are installed.
      */
     loadProject (input) {
+        this.emit('loadProject*');
         if (typeof input === 'object' && !(input instanceof ArrayBuffer) &&
           !ArrayBuffer.isView(input)) {
             // If the input is an object and not any ArrayBuffer
@@ -349,7 +619,10 @@ class VirtualMachine extends EventEmitter {
             });
 
         return validationPromise
-            .then(validatedInput => this.deserializeProject(validatedInput[0], validatedInput[1]))
+            .then(validatedInput => {
+                timeline.deserialize(validatedInput[1]);
+                this.deserializeProject(validatedInput[0], validatedInput[1]);
+            })
             .then(() => this.runtime.handleProjectLoaded())
             .catch(error => {
                 // Intentionally rejecting here (want errors to be handled by caller)
@@ -384,7 +657,7 @@ class VirtualMachine extends EventEmitter {
     /**
      * @returns {string} Project in a Scratch 3.0 JSON representation.
      */
-    saveProjectSb3 () {
+    async saveProjectSb3 () {
         const soundDescs = serializeSounds(this.runtime);
         const costumeDescs = serializeCostumes(this.runtime);
         const projectJson = this.toJSON();
@@ -395,6 +668,11 @@ class VirtualMachine extends EventEmitter {
 
         // Put everything in a zip file
         zip.file('project.json', projectJson);
+
+        this._addFileDescsToZip(await timeline.exportSnapshots(this.runtime), zip);
+        const timelineJson = timeline.export();
+        zip.file(timeline.fileName, timelineJson);
+
         this._addFileDescsToZip(soundDescs.concat(costumeDescs), zip);
 
         return zip.generateAsync({
@@ -438,6 +716,7 @@ class VirtualMachine extends EventEmitter {
      * specified by optZipType or blob by default.
      */
     exportSprite (targetId, optZipType) {
+        this.emit('exportSprite*');
         const soundDescs = serializeSounds(this.runtime, targetId);
         const costumeDescs = serializeCostumes(this.runtime, targetId);
         const spriteJson = this.toJSON(targetId);
@@ -601,6 +880,7 @@ class VirtualMachine extends EventEmitter {
 
         return validationPromise
             .then(validatedInput => {
+                this.emit('addSprite*', {name: validatedInput[0].name});
                 const projectVersion = validatedInput[0].projectVersion;
                 if (projectVersion === 2) {
                     return this._addSprite2(validatedInput[0], validatedInput[1]);
@@ -666,6 +946,7 @@ class VirtualMachine extends EventEmitter {
      * @returns {?Promise} - a promise that resolves when the costume has been added
      */
     addCostume (md5ext, costumeObject, optTargetId, optVersion) {
+        this.emit('addCostume*', {name: costumeObject.name});
         const target = optTargetId ? this.runtime.getTargetById(optTargetId) :
             this.editingTarget;
         if (target) {
@@ -707,6 +988,7 @@ class VirtualMachine extends EventEmitter {
      */
     duplicateCostume (costumeIndex) {
         const originalCostume = this.editingTarget.getCostumes()[costumeIndex];
+        this.emit('duplicateCostume*', {name: originalCostume.name});
         const clone = Object.assign({}, originalCostume);
         const md5ext = `${clone.assetId}.${clone.dataFormat}`;
         return loadCostume(md5ext, clone, this.runtime).then(() => {
@@ -723,6 +1005,7 @@ class VirtualMachine extends EventEmitter {
      */
     duplicateSound (soundIndex) {
         const originalSound = this.editingTarget.getSounds()[soundIndex];
+        this.emit('duplicateSound*', {name: originalSound.name});
         const clone = Object.assign({}, originalSound);
         return loadSound(clone, this.runtime, this.editingTarget.sprite.soundBank).then(() => {
             this.editingTarget.addSound(clone, soundIndex + 1);
@@ -736,6 +1019,10 @@ class VirtualMachine extends EventEmitter {
      * @param {string} newName - the desired new name of the costume (will be modified if already in use).
      */
     renameCostume (costumeIndex, newName) {
+        const oldName = this.editingTarget.getCostumes()[costumeIndex].name;
+        if (newName !== oldName) {
+            this.emit('renameCostume*', {oldName: oldName, newName: newName});
+        }
         this.editingTarget.renameCostume(costumeIndex, newName);
         this.emitTargetsUpdate();
     }
@@ -747,6 +1034,7 @@ class VirtualMachine extends EventEmitter {
      * if no costume was deleted.
      */
     deleteCostume (costumeIndex) {
+        this.emit('deleteCostume*', {name: this.editingTarget.getCostumes()[costumeIndex].name});
         const deletedCostume = this.editingTarget.deleteCostume(costumeIndex);
         if (deletedCostume) {
             const target = this.editingTarget;
@@ -766,6 +1054,7 @@ class VirtualMachine extends EventEmitter {
      * @returns {?Promise} - a promise that resolves when the sound has been decoded and added
      */
     addSound (soundObject, optTargetId) {
+        this.emit('addSound*', {name: soundObject.name});
         const target = optTargetId ? this.runtime.getTargetById(optTargetId) :
             this.editingTarget;
         if (target) {
@@ -784,6 +1073,10 @@ class VirtualMachine extends EventEmitter {
      * @param {string} newName - the desired new name of the sound (will be modified if already in use).
      */
     renameSound (soundIndex, newName) {
+        const oldName = this.editingTarget.getSounds()[soundIndex].name;
+        if (newName !== oldName) {
+            this.emit('renameSound*', {oldName: oldName, newName: newName});
+        }
         this.editingTarget.renameSound(soundIndex, newName);
         this.emitTargetsUpdate();
     }
@@ -851,6 +1144,7 @@ class VirtualMachine extends EventEmitter {
      */
     deleteSound (soundIndex) {
         const target = this.editingTarget;
+        this.emit('deleteSound*', {name: target.getSounds()[soundIndex].name});
         const deletedSound = this.editingTarget.deleteSound(soundIndex);
         if (deletedSound) {
             this.runtime.emitProjectChanged();
@@ -989,6 +1283,7 @@ class VirtualMachine extends EventEmitter {
      * @returns {?Promise} - a promise that resolves when the backdrop has been added
      */
     addBackdrop (md5ext, backdropObject) {
+        this.emit('addBackdrop*');
         return loadCostume(md5ext, backdropObject, this.runtime).then(() => {
             const stage = this.runtime.getTargetForStage();
             stage.addCostume(backdropObject);
@@ -1025,7 +1320,10 @@ class VirtualMachine extends EventEmitter {
                     currTarget.blocks.updateAssetName(oldName, newName, 'sprite');
                 }
 
-                if (newUnusedName !== oldName) this.emitTargetsUpdate();
+                if (newUnusedName !== oldName) {
+                    this.emit('renameSprite*', {oldName: oldName, newName: newUnusedName});
+                    this.emitTargetsUpdate();
+                }
             }
         } else {
             throw new Error('No target with the provided id.');
@@ -1069,6 +1367,8 @@ class VirtualMachine extends EventEmitter {
                     }
                 }
             }
+            this.emit('deleteSprite*', {name: sprite.name});
+
             // Sprite object should be deleted by GC.
             this.emitTargetsUpdate();
             return restoreSprite;
@@ -1092,6 +1392,7 @@ class VirtualMachine extends EventEmitter {
         } else if (!target.sprite) {
             throw new Error('No sprite associated with this target.');
         }
+        this.emit('duplicateSprite*', {sprite: target.sprite.name});
         return target.duplicate().then(newTarget => {
             this.runtime.addTarget(newTarget);
             newTarget.goBehindOther(target);
@@ -1151,6 +1452,7 @@ class VirtualMachine extends EventEmitter {
      *     updated for a new locale (or empty if locale hasn't changed.)
      */
     setLocale (locale, messages) {
+        this.emit('setLocale*');
         if (locale !== formatMessage.setup().locale) {
             formatMessage.setup({locale: locale, translations: {[locale]: messages}});
         }
@@ -1171,6 +1473,7 @@ class VirtualMachine extends EventEmitter {
      */
     blockListener (e) {
         if (this.editingTarget) {
+            e.origin = this.editingTarget.blocks.origin;
             this.editingTarget.blocks.blocklyListen(e);
         }
     }
@@ -1180,6 +1483,7 @@ class VirtualMachine extends EventEmitter {
      * @param {!Blockly.Event} e Any Blockly event.
      */
     flyoutBlockListener (e) {
+        e.origin = this.runtime.flyoutBlocks.origin;
         this.runtime.flyoutBlocks.blocklyListen(e);
     }
 
@@ -1247,6 +1551,7 @@ class VirtualMachine extends EventEmitter {
      * @return {!Promise} Promise that resolves when the extensions and blocks have been added.
      */
     shareBlocksToTarget (blocks, targetId, optFromTargetId) {
+        this.emit('shareBlocksToTarget*');
         const sb3 = require('./serialization/sb3');
 
         const copiedBlocks = JSON.parse(JSON.stringify(blocks));
@@ -1288,6 +1593,7 @@ class VirtualMachine extends EventEmitter {
      * @return {Promise} Promise that resolves when the new costume has been loaded.
      */
     shareCostumeToTarget (costumeIndex, targetId) {
+        this.emit('shareCostumeToTarget*');
         const originalCostume = this.editingTarget.getCostumes()[costumeIndex];
         const clone = Object.assign({}, originalCostume);
         const md5ext = `${clone.assetId}.${clone.dataFormat}`;
@@ -1309,6 +1615,7 @@ class VirtualMachine extends EventEmitter {
      * @return {Promise} Promise that resolves when the new sound has been loaded.
      */
     shareSoundToTarget (soundIndex, targetId) {
+        this.emit('shareSoundToTarget*');
         const originalSound = this.editingTarget.getSounds()[soundIndex];
         const clone = Object.assign({}, originalSound);
         const target = this.runtime.getTargetById(targetId);
@@ -1439,6 +1746,7 @@ class VirtualMachine extends EventEmitter {
      * @returns {boolean} Whether a target was reordered.
      */
     reorderTarget (targetIndex, newIndex) {
+        this.emit('reorderTarget*');
         let targets = this.runtime.targets;
         targetIndex = MathUtil.clamp(targetIndex, 0, targets.length - 1);
         newIndex = MathUtil.clamp(newIndex, 0, targets.length - 1);
@@ -1459,6 +1767,7 @@ class VirtualMachine extends EventEmitter {
      * @returns {boolean} Whether a costume was reordered.
      */
     reorderCostume (targetId, costumeIndex, newIndex) {
+        this.emit('reorderCostume*');
         const target = this.runtime.getTargetById(targetId);
         if (target) {
             const reorderSuccessful = target.reorderCostume(costumeIndex, newIndex);
@@ -1478,6 +1787,7 @@ class VirtualMachine extends EventEmitter {
      * @returns {boolean} Whether a sound was reordered.
      */
     reorderSound (targetId, soundIndex, newIndex) {
+        this.emit('reorderSound*');
         const target = this.runtime.getTargetById(targetId);
         if (target) {
             const reorderSuccessful = target.reorderSound(soundIndex, newIndex);
@@ -1495,6 +1805,7 @@ class VirtualMachine extends EventEmitter {
      * @param {string} targetId The id for the target to put into a drag state
      */
     startDrag (targetId) {
+        this.emit('startDrag*');
         const target = this.runtime.getTargetById(targetId);
         if (target) {
             this._dragTarget = target;
@@ -1507,6 +1818,7 @@ class VirtualMachine extends EventEmitter {
      * @param {string} targetId The id for the target to remove from the drag state
      */
     stopDrag (targetId) {
+        this.emit('stopDrag*');
         const target = this.runtime.getTargetById(targetId);
         if (target) {
             this._dragTarget = null;
