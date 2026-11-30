@@ -923,7 +923,7 @@ test('Scale', t => {
 
     // Minimum scale + size test
     target.setSize(200);
-    t.equals(target._getRenderedDirectionAndScale().scale[0], 200);
+    t.equal(target._getRenderedDirectionAndScale().scale[0], 200);
     // The value 0 was intentionally choose for scale test.
     setup.dv.setScaleX({SCALEX: 0}, {target: target});
     setup.dv.setScaleY({SCALEY: 0}, {target: target});

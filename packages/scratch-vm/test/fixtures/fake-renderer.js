@@ -23,6 +23,10 @@ FakeRenderer.prototype.getSkinRotationCenter = function (d) { // eslint-disable-
     return [0, 0];
 };
 
+FakeRenderer.prototype.getCurrentSkinMaxScale = function (d) { // eslint-disable-line no-unused-vars
+    return null;
+};
+
 FakeRenderer.prototype.createDrawable = function () {
     return true;
 };
