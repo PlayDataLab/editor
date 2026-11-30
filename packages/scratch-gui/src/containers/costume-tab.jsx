@@ -1,7 +1,8 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 import bindAll from 'lodash.bindall';
-import {defineMessages, intlShape, injectIntl} from 'react-intl';
+import {defineMessages, injectIntl} from 'react-intl';
+import intlShape from '../lib/intlShape.js';
 import VM from '@scratch/scratch-vm';
 
 import AssetPanel from '../components/asset-panel/asset-panel.jsx';
@@ -36,6 +37,9 @@ import searchIcon from '../components/action-menu/icon--search.svg';
 
 import costumeLibraryContent from '../lib/libraries/costumes.json';
 import backdropLibraryContent from '../lib/libraries/backdrops.json';
+import {ModalFocusContext} from '../contexts/modal-focus-context.jsx';
+import {costumeShape} from '../lib/assets-prop-types.js';
+import mergeDynamicAssets from '../lib/merge-dynamic-assets.js';
 
 let messages = defineMessages({
     addLibraryBackdropMsg: {
@@ -81,13 +85,17 @@ class CostumeTab extends React.Component {
             'handleDuplicateCostume',
             'handleExportCostume',
             'handleNewCostume',
+            'handleNewBackdropClick',
             'handleNewBlankCostume',
+            'handleNewCostumeClick',
             'handleSurpriseCostume',
             'handleSurpriseBackdrop',
             'handleFileUploadClick',
             'handleCostumeUpload',
             'handleDrop',
-            'setFileInput'
+            'setFileInput',
+            'mergeDynamicCostumes',
+            'mergeDynamicBackdrops'
         ]);
         const {
             editingTarget,
@@ -100,7 +108,20 @@ class CostumeTab extends React.Component {
         } else {
             this.state = {selectedCostumeIndex: 0};
         }
+        this.processedCostumes = {};
+        this.processedBackdrops = {};
     }
+    componentDidMount () {
+        this.handleDocumentClick = () => {
+            // If the costume tab is focused and the user clicks outside of it, unfocus the costume tab.
+            // This is to prevent keypresses from affecting the tabs when users try to interact with the paint editor
+            if (document.activeElement instanceof HTMLLIElement && document.activeElement.role === 'tab') {
+                document.activeElement.blur();
+            }
+        };
+        document.addEventListener('mousedown', this.handleDocumentClick);
+    }
+
     componentWillReceiveProps (nextProps) {
         const {
             editingTarget,
@@ -128,6 +149,32 @@ class CostumeTab extends React.Component {
             // If switching editing targets, update the costume index
             this.setState({selectedCostumeIndex: target.currentCostume});
         }
+    }
+
+    componentWillUnmount () {
+        document.removeEventListener('mousedown', this.handleDocumentClick);
+    }
+    static contextType = ModalFocusContext;
+
+    mergeDynamicCostumes () {
+        if (this.processedCostumes.source === this.props.dynamicCostumes) {
+            return this.processedCostumes.data;
+        }
+        this.processedCostumes = mergeDynamicAssets(
+            costumeLibraryContent,
+            this.props.dynamicCostumes
+        );
+        return this.processedCostumes.data;
+    }
+    mergeDynamicBackdrops () {
+        if (this.processedBackdrops.source === this.props.dynamicBackdrops) {
+            return this.processedBackdrops.data;
+        }
+        this.processedBackdrops = mergeDynamicAssets(
+            backdropLibraryContent,
+            this.props.dynamicBackdrops
+        );
+        return this.processedBackdrops.data;
     }
     handleSelectCostume (costumeIndex) {
         this.props.vm.editingTarget.setCostume(costumeIndex);
@@ -161,6 +208,22 @@ class CostumeTab extends React.Component {
             return this.props.vm.addCostume(c.md5, c, targetId);
         }));
     }
+    handleNewBackdropClick (e) {
+        e.preventDefault();
+        this.context.captureFocus();
+        this.props.onNewLibraryBackdropClick(jsonStr => {
+            const costume = JSON.parse(jsonStr);
+            this.handleNewCostume(costume, true);
+        });
+    }
+    handleNewCostumeClick (e) {
+        e.preventDefault();
+        this.context.captureFocus();
+        this.props.onNewLibraryCostumeClick(jsonStr => {
+            const costume = JSON.parse(jsonStr);
+            this.handleNewCostume(costume, true);
+        });
+    }
     handleNewBlankCostume () {
         const name = this.props.vm.editingTarget.isStage ?
             this.props.intl.formatMessage(messages.backdrop, {index: 1}) :
@@ -168,7 +231,9 @@ class CostumeTab extends React.Component {
         this.handleNewCostume(emptyCostume(name));
     }
     handleSurpriseCostume () {
-        const item = costumeLibraryContent[Math.floor(Math.random() * costumeLibraryContent.length)];
+        const costumes = this.mergeDynamicCostumes();
+
+        const item = costumes[Math.floor(Math.random() * costumes.length)];
         const vmCostume = {
             name: item.name,
             md5: item.md5ext,
@@ -180,7 +245,9 @@ class CostumeTab extends React.Component {
         this.handleNewCostume(vmCostume, true /* fromCostumeLibrary */);
     }
     handleSurpriseBackdrop () {
-        const item = backdropLibraryContent[Math.floor(Math.random() * backdropLibraryContent.length)];
+        const backdrops = this.mergeDynamicBackdrops();
+
+        const item = backdrops[Math.floor(Math.random() * backdrops.length)];
         const vmCostume = {
             name: item.name,
             md5: item.md5ext,
@@ -243,11 +310,11 @@ class CostumeTab extends React.Component {
     }
     render () {
         const {
-            dispatchUpdateRestore, // eslint-disable-line no-unused-vars
+            ariaLabel,
+            ariaRole,
+            dispatchUpdateRestore,
             intl,
             isRtl,
-            onNewLibraryBackdropClick,
-            onNewLibraryCostumeClick,
             vm
         } = this.props;
 
@@ -261,7 +328,7 @@ class CostumeTab extends React.Component {
         const addLibraryMessage = isStage ? messages.addLibraryBackdropMsg : messages.addLibraryCostumeMsg;
         const addFileMessage = isStage ? messages.addFileBackdropMsg : messages.addFileCostumeMsg;
         const addSurpriseFunc = isStage ? this.handleSurpriseBackdrop : this.handleSurpriseCostume;
-        const addLibraryFunc = isStage ? onNewLibraryBackdropClick : onNewLibraryCostumeClick;
+        const addLibraryFunc = isStage ? this.handleNewBackdropClick : this.handleNewCostumeClick;
         const addLibraryIcon = isStage ? addLibraryBackdropIcon : addLibraryCostumeIcon;
 
         const costumeData = target.costumes ? target.costumes.map(costume => ({
@@ -272,6 +339,8 @@ class CostumeTab extends React.Component {
         })) : [];
         return (
             <AssetPanel
+                ariaLabel={ariaLabel}
+                ariaRole={ariaRole}
                 buttons={[
                     {
                         title: intl.formatMessage(addLibraryMessage),
@@ -326,6 +395,8 @@ class CostumeTab extends React.Component {
 }
 
 CostumeTab.propTypes = {
+    ariaLabel: PropTypes.string,
+    ariaRole: PropTypes.string,
     dispatchUpdateRestore: PropTypes.func,
     editingTarget: PropTypes.string,
     intl: intlShape,
@@ -349,7 +420,9 @@ CostumeTab.propTypes = {
             name: PropTypes.string.isRequired
         }))
     }),
-    vm: PropTypes.instanceOf(VM)
+    vm: PropTypes.instanceOf(VM),
+    dynamicCostumes: PropTypes.arrayOf(costumeShape),
+    dynamicBackdrops: PropTypes.arrayOf(costumeShape)
 };
 
 const mapStateToProps = state => ({
@@ -357,17 +430,17 @@ const mapStateToProps = state => ({
     isRtl: state.locales.isRtl,
     sprites: state.scratchGui.targets.sprites,
     stage: state.scratchGui.targets.stage,
-    dragging: state.scratchGui.assetDrag.dragging
+    dragging: state.scratchGui.assetDrag.dragging,
+    dynamicCostumes: state.scratchGui.dynamicAssets.costumes,
+    dynamicBackdrops: state.scratchGui.dynamicAssets.backdrops
 });
 
 const mapDispatchToProps = dispatch => ({
     onActivateSoundsTab: () => dispatch(activateTab(SOUNDS_TAB_INDEX)),
-    onNewLibraryBackdropClick: e => {
-        e.preventDefault();
+    onNewLibraryBackdropClick: () => {
         dispatch(openBackdropLibrary());
     },
-    onNewLibraryCostumeClick: e => {
-        e.preventDefault();
+    onNewLibraryCostumeClick: () => {
         dispatch(openCostumeLibrary());
     },
     dispatchUpdateRestore: restoreState => {
@@ -377,9 +450,18 @@ const mapDispatchToProps = dispatch => ({
     onShowImporting: () => dispatch(showStandardAlert('importingAsset'))
 });
 
+const mergeProps = (stateProps, dispatchProps, ownProps) => ({
+    ...ownProps,
+    ...stateProps,
+    ...dispatchProps,
+    onNewLibraryCostumeClick: ownProps.onNewLibraryCostumeClick || dispatchProps.onNewLibraryCostumeClick,
+    onNewLibraryBackdropClick: ownProps.onNewLibraryBackdropClick || dispatchProps.onNewLibraryBackdropClick
+});
+
 export default errorBoundaryHOC('Costume Tab')(
     injectIntl(connect(
         mapStateToProps,
-        mapDispatchToProps
+        mapDispatchToProps,
+        mergeProps
     )(CostumeTab))
 );

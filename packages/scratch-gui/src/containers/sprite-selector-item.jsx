@@ -1,15 +1,16 @@
 import bindAll from 'lodash.bindall';
+import debounce from 'lodash.debounce';
 import PropTypes from 'prop-types';
 import React from 'react';
 import {connect} from 'react-redux';
 
 import {setHoveredSprite} from '../reducers/hovered-target';
 import {updateAssetDrag} from '../reducers/asset-drag';
-import storage from '../lib/storage';
 import VM from '@scratch/scratch-vm';
 import getCostumeUrl from '../lib/get-costume-url';
 import DragRecognizer from '../lib/drag-recognizer';
 import {getEventXY} from '../lib/touch-utils';
+import {GUIStoragePropType} from '../gui-config';
 import DeleteConfirmationPrompt from '../components/delete-confirmation-prompt/delete-confirmation-prompt.jsx';
 
 import SpriteSelectorItemComponent from '../components/sprite-selector-item/sprite-selector-item.jsx';
@@ -35,6 +36,8 @@ class SpriteSelectorItem extends React.PureComponent {
             'handleDeleteSpriteModalConfirm'
         ]);
 
+        this.handleResize = debounce(this.handleResize.bind(this), 50, {leading: true});
+
         this.dragRecognizer = new DragRecognizer({
             onDrag: this.handleDrag,
             onDragEnd: this.handleDragEnd
@@ -44,16 +47,22 @@ class SpriteSelectorItem extends React.PureComponent {
     }
     componentDidMount () {
         document.addEventListener('touchend', this.handleTouchEnd);
+        window.addEventListener('resize', this.handleResize);
     }
     componentWillUnmount () {
         document.removeEventListener('touchend', this.handleTouchEnd);
+        window.removeEventListener('resize', this.handleResize);
         this.dragRecognizer.reset();
+        this.handleResize.cancel();
     }
     getCostumeData () {
         if (this.props.costumeURL) return this.props.costumeURL;
         if (!this.props.asset) return null;
 
-        return getCostumeUrl(this.props.asset);
+        return getCostumeUrl(this.props.storage.scratchStorage, this.props.asset);
+    }
+    handleResize () {
+        this.forceUpdate();
     }
     handleDragEnd () {
         if (this.props.dragging) {
@@ -127,12 +136,11 @@ class SpriteSelectorItem extends React.PureComponent {
         this.setState({isDeletePromptOpen: false});
     }
     setRef (component) {
-        // Access the DOM node using .elem because it is going through ContextMenuTrigger
-        this.ref = component && component.elem;
+        this.ref = component;
     }
     render () {
         const {
-            /* eslint-disable no-unused-vars */
+             
             asset,
             id,
             index,
@@ -145,7 +153,7 @@ class SpriteSelectorItem extends React.PureComponent {
             costumeURL,
             vm,
             deleteConfirmationModalPosition,
-            /* eslint-enable no-unused-vars */
+             
             ...props
         } = this.props;
         return (<>
@@ -175,7 +183,8 @@ class SpriteSelectorItem extends React.PureComponent {
     }
 }
 SpriteSelectorItem.propTypes = {
-    asset: PropTypes.instanceOf(storage.Asset),
+    storage: GUIStoragePropType,
+    asset: PropTypes.object,
     costumeURL: PropTypes.string,
     dispatchSetHoveredSprite: PropTypes.func.isRequired,
     dragPayload: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
@@ -197,6 +206,7 @@ SpriteSelectorItem.propTypes = {
 };
 
 const mapStateToProps = (state, {id}) => ({
+    storage: state.scratchGui.config.storage,
     dragging: state.scratchGui.assetDrag.dragging,
     receivedBlocks: state.scratchGui.hoveredTarget.receivedBlocks &&
             state.scratchGui.hoveredTarget.sprite === id,

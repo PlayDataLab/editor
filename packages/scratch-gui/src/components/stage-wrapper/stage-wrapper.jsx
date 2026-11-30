@@ -13,10 +13,14 @@ import styles from './stage-wrapper.css';
 
 const StageWrapperComponent = function (props) {
     const {
+        ariaLabel,
+        ariaRole,
         isFullScreen,
         isRtl,
         isRendererSupported,
         loading,
+        manuallySaveThumbnails,
+        onUpdateProjectThumbnail,
         stageSize,
         vm
     } = props;
@@ -28,9 +32,14 @@ const StageWrapperComponent = function (props) {
                 {[styles.fullScreen]: isFullScreen}
             )}
             dir={isRtl ? 'rtl' : 'ltr'}
+            role={ariaRole}
+            aria-label={ariaLabel}
+            element="section"
         >
             <Box className={styles.stageMenuWrapper}>
                 <StageHeader
+                    manuallySaveThumbnails={manuallySaveThumbnails}
+                    onUpdateProjectThumbnail={onUpdateProjectThumbnail}
                     stageSize={stageSize}
                     vm={vm}
                 />
@@ -53,10 +62,14 @@ const StageWrapperComponent = function (props) {
 };
 
 StageWrapperComponent.propTypes = {
+    ariaLabel: PropTypes.string,
+    ariaRole: PropTypes.string,
     isFullScreen: PropTypes.bool,
     isRendererSupported: PropTypes.bool.isRequired,
     isRtl: PropTypes.bool.isRequired,
     loading: PropTypes.bool,
+    manuallySaveThumbnails: PropTypes.bool,
+    onUpdateProjectThumbnail: PropTypes.func,
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
     vm: PropTypes.instanceOf(VM).isRequired
 };
