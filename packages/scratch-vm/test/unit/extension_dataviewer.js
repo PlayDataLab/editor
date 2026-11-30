@@ -120,12 +120,12 @@ test('Data Loop', t => {
     setup.dv.setData({LIST_ID: 'dataviewer#list#2', DATA: '1.1 2.22 3.333'});
 
     // Initial state.
-    t.equivalent(setup.dv._getIndex({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), null);
-    t.equivalent(setup.dv._getValue({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), null);
-    t.equivalent(setup.dv._getIndex({LIST_ID: setup.dv.MY_LIST_ID}, utilList1AnotherLoop), null);
-    t.equivalent(setup.dv._getValue({LIST_ID: setup.dv.MY_LIST_ID}, utilList1AnotherLoop), null);
-    t.equivalent(setup.dv._getIndex({LIST_ID: 'dataviewer#list#2'}, utilList2), null);
-    t.equivalent(setup.dv._getValue({LIST_ID: 'dataviewer#list#2'}, utilList2), null);
+    t.same(setup.dv._getIndex({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), null);
+    t.same(setup.dv._getValue({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), null);
+    t.same(setup.dv._getIndex({LIST_ID: setup.dv.MY_LIST_ID}, utilList1AnotherLoop), null);
+    t.same(setup.dv._getValue({LIST_ID: setup.dv.MY_LIST_ID}, utilList1AnotherLoop), null);
+    t.same(setup.dv._getIndex({LIST_ID: 'dataviewer#list#2'}, utilList2), null);
+    t.same(setup.dv._getValue({LIST_ID: 'dataviewer#list#2'}, utilList2), null);
     t.equal(setup.dv.getIndex({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), '');
     t.equal(setup.dv.getValue({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), '');
     t.equal(setup.dv.getIndex({LIST_ID: setup.dv.MY_LIST_ID}, utilList1AnotherLoop), '');
@@ -168,12 +168,12 @@ test('Data Loop', t => {
     setup.dv.dataLoop({LIST_ID: setup.dv.MY_LIST_ID}, utilList1);
     setup.dv.dataLoop({LIST_ID: setup.dv.MY_LIST_ID}, utilList1AnotherLoop);
     setup.dv.dataLoop({LIST_ID: 'dataviewer#list#2'}, utilList2);
-    t.equivalent(setup.dv._getIndex({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), null);
-    t.equivalent(setup.dv._getValue({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), null);
+    t.same(setup.dv._getIndex({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), null);
+    t.same(setup.dv._getValue({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), null);
     t.equal(setup.dv._getIndex({LIST_ID: setup.dv.MY_LIST_ID}, utilList1AnotherLoop), 3);
     t.equal(setup.dv._getValue({LIST_ID: setup.dv.MY_LIST_ID}, utilList1AnotherLoop), 30);
-    t.equivalent(setup.dv._getIndex({LIST_ID: 'dataviewer#list#2'}, utilList2), null);
-    t.equivalent(setup.dv._getValue({LIST_ID: 'dataviewer#list#2'}, utilList2), null);
+    t.same(setup.dv._getIndex({LIST_ID: 'dataviewer#list#2'}, utilList2), null);
+    t.same(setup.dv._getValue({LIST_ID: 'dataviewer#list#2'}, utilList2), null);
     t.equal(setup.dv.getIndex({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), '');
     t.equal(setup.dv.getValue({LIST_ID: setup.dv.MY_LIST_ID}, utilList1), '');
     t.equal(setup.dv.getIndex({LIST_ID: setup.dv.MY_LIST_ID}, utilList1AnotherLoop), 3);
@@ -332,16 +332,16 @@ test('Min / Max / Average / Sum Strings', t => {
 
     setup.dv.setData({LIST_ID: setup.dv.MY_LIST_ID, DATA: '1 2 CCC aaaa'});
 
-    t.equivalent(setup.dv._getMin({LIST_ID: setup.dv.MY_LIST_ID}), null);
+    t.same(setup.dv._getMin({LIST_ID: setup.dv.MY_LIST_ID}), null);
     t.equal(setup.dv.getStatistic({LIST_ID: setup.dv.MY_LIST_ID, FNC: 'min'}), '');
 
-    t.equivalent(setup.dv._getMax({LIST_ID: setup.dv.MY_LIST_ID}), null);
+    t.same(setup.dv._getMax({LIST_ID: setup.dv.MY_LIST_ID}), null);
     t.equal(setup.dv.getStatistic({LIST_ID: setup.dv.MY_LIST_ID, FNC: 'max'}), '');
 
-    t.equivalent(setup.dv._getSum({LIST_ID: setup.dv.MY_LIST_ID}), null);
+    t.same(setup.dv._getSum({LIST_ID: setup.dv.MY_LIST_ID}), null);
     t.equal(setup.dv.getStatistic({LIST_ID: setup.dv.MY_LIST_ID, FNC: 'sum'}), '');
 
-    t.equivalent(setup.dv._getAverage({LIST_ID: setup.dv.MY_LIST_ID}), null);
+    t.same(setup.dv._getAverage({LIST_ID: setup.dv.MY_LIST_ID}), null);
     t.equal(setup.dv.getStatistic({LIST_ID: setup.dv.MY_LIST_ID, FNC: 'average'}), '');
 
     t.end();
@@ -726,8 +726,8 @@ test('Data Loop mapData Numbers', t => {
     const argIndex = {LIST_ID: setup.dv.MY_LIST_ID, DATA_TYPE: setup.dv.DATA_TYPE_INDEX, NEW_MIN: 0, NEW_MAX: 0.9};
 
     // Initial state.
-    t.equivalent(setup.dv._mapData(argValue, utilList1), null);
-    t.equivalent(setup.dv._mapData(argIndex, utilList1), null);
+    t.same(setup.dv._mapData(argValue, utilList1), null);
+    t.same(setup.dv._mapData(argIndex, utilList1), null);
     t.equal(setup.dv.mapData(argValue, utilList1), '');
     t.equal(setup.dv.mapData(argIndex, utilList1), '');
 
@@ -775,8 +775,8 @@ test('Data Loop mapDataFromTo Numbers', t => {
         NEW_MAX: 240};
 
     // Initial state.
-    t.equivalent(setup.dv._mapData(argValue, utilList1), null);
-    t.equivalent(setup.dv._mapData(argIndex, utilList1), null);
+    t.same(setup.dv._mapData(argValue, utilList1), null);
+    t.same(setup.dv._mapData(argIndex, utilList1), null);
     t.equal(setup.dv.mapData(argValue, utilList1), '');
     t.equal(setup.dv.mapData(argIndex, utilList1), '');
 
