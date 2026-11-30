@@ -7,7 +7,7 @@ import Draggable from 'react-draggable';
 
 import {MultiGrid, CellMeasurer, CellMeasurerCache} from 'react-virtualized';
 
-import VM from 'scratch-vm';
+import VM from '@scratch/scratch-vm';
 
 import styles from './dataviewer.css';
 
