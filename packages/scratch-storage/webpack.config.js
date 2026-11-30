@@ -32,6 +32,9 @@ const webConfig = baseConfig.clone()
                 type: 'umd2'
             },
             path: path.resolve(__dirname, 'dist', 'web'),
+            // Resolve the fetch worker chunk relative to the script that loads it,
+            // so the editor also works when served from a subpath.
+            publicPath: 'auto',
             clean: false
         }
     });
