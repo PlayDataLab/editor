@@ -312,12 +312,19 @@ class Blocks {
     blocklyListen (e) {
         // Validate event
         if (typeof e !== 'object') return;
+        // Timeline: a block picked from the palette selects its flyout copy.
+        // Blockly fires select, deselect and select again for the same pick in a
+        // single event batch, so only the first selection of the batch counts.
         if ((e.origin === 'flyoutBlocks') &&
-            e.element === 'selected' &&
-            e.blockId === null &&
+            e.type === 'selected' &&
             e.group === '' &&
-            this.getOpcode(this._blocks[e.newValue]) !== null) {
-            this.runtime.emit('createBlock*', {block: this.getOpcode(this._blocks[e.newValue])});
+            e.newElementId !== this._timelinePickedBlockId &&
+            this.getOpcode(this._blocks[e.newElementId]) !== null) {
+            this._timelinePickedBlockId = e.newElementId;
+            setTimeout(() => {
+                this._timelinePickedBlockId = null;
+            }, 0);
+            this.runtime.emit('createBlock*', {block: this.getOpcode(this._blocks[e.newElementId])});
         }
         if (
             typeof e.blockId !== 'string' &&
