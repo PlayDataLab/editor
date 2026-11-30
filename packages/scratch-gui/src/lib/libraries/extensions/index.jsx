@@ -1,6 +1,9 @@
 import React from 'react';
 import {FormattedMessage} from 'react-intl';
 
+import dataviewerIconURL from './dataviewer/dataviewer.png';
+import dataviewerInsetIconURL from './dataviewer/dataviewer-small.svg';
+
 import musicIconURL from './music/music.png';
 import musicInsetIconURL from './music/music-small.svg';
 
@@ -47,6 +50,28 @@ import gdxforConnectionIconURL from './gdxfor/gdxfor-illustration.svg';
 import gdxforConnectionSmallIconURL from './gdxfor/gdxfor-small.svg';
 
 export default [
+    {
+        name: (
+            <FormattedMessage
+                defaultMessage="PlayData"
+                description="Name for the 'PlayData' extension"
+                id="gui.extension.dataviewer.name"
+            />
+        ),
+        extensionId: 'dataviewer',
+        collaborator: 'Cassia Fernandez and João Adriano Freitas',
+        iconURL: dataviewerIconURL,
+        insetIconURL: dataviewerInsetIconURL,
+        description: (
+            <FormattedMessage
+                defaultMessage="Play with your data."
+                description="Description for the 'PlayData' extension"
+                id="gui.extension.dataviewer.description"
+            />
+        ),
+        featured: true,
+        disabled: false
+    },
     {
         name: (
             <FormattedMessage

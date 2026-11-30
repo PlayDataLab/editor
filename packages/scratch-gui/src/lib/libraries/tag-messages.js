@@ -16,6 +16,11 @@ export default defineMessages({
         description: 'Tag for filtering a library for dance',
         id: 'gui.libraryTags.dance'
     },
+    playdata: {
+        defaultMessage: 'PlayData',
+        description: 'Tag for filtering a library for PlayData',
+        id: 'gui.libraryTags.playdata'
+    },
     effects: {
         defaultMessage: 'Effects',
         description: 'Tag for filtering a library for effects',

@@ -1,3 +1,4 @@
+import classNames from 'classnames';
 import {defineMessages, injectIntl, intlShape} from 'react-intl';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -11,15 +12,22 @@ import Controls from '../../containers/controls.jsx';
 import {getStageDimensions} from '../../lib/screen-utils';
 import {STAGE_SIZE_MODES} from '../../lib/layout-constants';
 
+import dataviewerTableIcon from './icon--table-dataviewer.png';
+
 import fullScreenIcon from './icon--fullscreen.svg';
 import largeStageIcon from './icon--large-stage.svg';
 import smallStageIcon from './icon--small-stage.svg';
 import unFullScreenIcon from './icon--unfullscreen.svg';
 
-import scratchLogo from '../menu-bar/scratch-logo.svg';
+import playdataLogo from '../menu-bar/playdata-logo.png';
 import styles from './stage-header.css';
 
 const messages = defineMessages({
+    dataviewerTable: {
+        defaultMessage: 'PlayData Table',
+        description: 'Button to PlayData Table',
+        id: 'gui.stageHeader.dataviewerTable'
+    },
     largeStageSizeMessage: {
         defaultMessage: 'Switch to large stage',
         description: 'Button to change stage size to large',
@@ -52,6 +60,8 @@ const StageHeaderComponent = function (props) {
         isFullScreen,
         isPlayerOnly,
         onKeyPress,
+        dataviewerVisible,
+        onOpenDataviewerTable,
         onSetStageLarge,
         onSetStageSmall,
         onSetStageFull,
@@ -61,6 +71,11 @@ const StageHeaderComponent = function (props) {
         vm
     } = props;
 
+    const onOpenDataviewerTableTimeLine = () => {
+        vm.emit('openDataviewerTable*');
+        onOpenDataviewerTable();
+    };
+
     let header = null;
 
     if (isFullScreen) {
@@ -68,13 +83,13 @@ const StageHeaderComponent = function (props) {
         const stageButton = showBranding ? (
             <div className={styles.embedScratchLogo}>
                 <a
-                    href="https://scratch.mit.edu"
+                    href="https://playdatalab.github.io/"
                     rel="noopener noreferrer"
                     target="_blank"
                 >
                     <img
-                        alt="Scratch"
-                        src={scratchLogo}
+                        alt="PlayData"
+                        src={playdataLogo}
                     />
                 </a>
             </div>
@@ -107,6 +122,28 @@ const StageHeaderComponent = function (props) {
             </Box>
         );
     } else {
+        const dataviewerControls = (
+            <div className={styles.stageSizeToggleGroup}>
+                <div>
+                    <Button
+                        className={classNames(
+                            styles.stageButton,
+                            styles.stageDataviewerButton,
+                            dataviewerVisible ? styles.stageDataviewerButtonOff : null
+                        )}
+                        onClick={dataviewerVisible ? null : onOpenDataviewerTableTimeLine}
+                    >
+                        <img
+                            alt={props.intl.formatMessage(messages.dataviewerTable)}
+                            className={styles.stageDataviewerButtonIcon}
+                            draggable={false}
+                            src={dataviewerTableIcon}
+                            title={props.intl.formatMessage(messages.dataviewerTable)}
+                        />
+                    </Button>
+                </div>
+            </div>
+        );
         const stageControls =
             isPlayerOnly ? (
                 []
@@ -137,6 +174,7 @@ const StageHeaderComponent = function (props) {
                 <Box className={styles.stageMenuWrapper}>
                     <Controls vm={vm} />
                     <div className={styles.stageSizeRow}>
+                        {dataviewerControls}
                         {stageControls}
                         <div>
                             <Button
@@ -163,7 +201,8 @@ const StageHeaderComponent = function (props) {
 
 const mapStateToProps = state => ({
     // This is the button's mode, as opposed to the actual current state
-    stageSizeMode: state.scratchGui.stageSize.stageSize
+    stageSizeMode: state.scratchGui.stageSize.stageSize,
+    dataviewerVisible: state.scratchGui.dataviewer.visible
 });
 
 StageHeaderComponent.propTypes = {
@@ -171,6 +210,8 @@ StageHeaderComponent.propTypes = {
     isFullScreen: PropTypes.bool.isRequired,
     isPlayerOnly: PropTypes.bool.isRequired,
     onKeyPress: PropTypes.func.isRequired,
+    dataviewerVisible: PropTypes.bool.isRequired,
+    onOpenDataviewerTable: PropTypes.func.isRequired,
     onSetStageFull: PropTypes.func.isRequired,
     onSetStageLarge: PropTypes.func.isRequired,
     onSetStageSmall: PropTypes.func.isRequired,

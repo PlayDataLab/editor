@@ -1,5 +1,47 @@
 [
     {
+        "name": "Circle",
+        "tags": [
+            "playdata"
+        ],
+        "isStage": false,
+        "variables": {},
+        "costumes": [
+            {
+                "assetId": "e7407cad28474be258565105ee66f1e5",
+                "name": "orange circule",
+                "bitmapResolution": 1,
+                "dataFormat": "svg",
+                "md5ext": "e7407cad28474be258565105ee66f1e5.svg",
+                "rotationCenterX": 10.125,
+                "rotationCenterY": 10.125
+            }
+        ],
+        "sounds": [],
+        "blocks": {}
+    },
+    {
+        "name": "Square",
+        "tags": [
+            "playdata"
+        ],
+        "isStage": false,
+        "variables": {},
+        "costumes": [
+            {
+                "assetId": "ec4e4ed55245f3db9ecabeffe7aec490",
+                "name": "green square",
+                "bitmapResolution": 1,
+                "dataFormat": "svg",
+                "md5ext": "ec4e4ed55245f3db9ecabeffe7aec490.svg",
+                "rotationCenterX": 9.9,
+                "rotationCenterY": 9.9
+            }
+        ],
+        "sounds": [],
+        "blocks": {}
+    },
+    {
         "name": "Abby",
         "tags": [
             "people",

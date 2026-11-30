@@ -117,9 +117,15 @@ class Blocks extends React.Component {
             this.ScratchBlocks.Procedures.createProcedureDefCallback_(this.workspace);
         };
 
+        const dataviewerShowMoreLessBlocks = () => {
+            this.props.vm.runtime.DataviewerMinimalBlocks = !this.props.vm.runtime.DataviewerMinimalBlocks;
+            this.props.vm.runtime.requestToolboxExtensionsUpdate();
+        };
+
         toolboxWorkspace.registerButtonCallback('MAKE_A_VARIABLE', varListButtonCallback(''));
         toolboxWorkspace.registerButtonCallback('MAKE_A_LIST', varListButtonCallback('list'));
         toolboxWorkspace.registerButtonCallback('MAKE_A_PROCEDURE', procButtonCallback);
+        toolboxWorkspace.registerButtonCallback('DATAVIEWER_SHOW_MORE_LESS_BLOCKS', dataviewerShowMoreLessBlocks);
 
         // Store the xml of the toolbox that is actually rendered.
         // This is used in componentDidUpdate instead of prevProps, because
@@ -143,6 +149,22 @@ class Blocks extends React.Component {
         // If locale changes while not visible it will get handled in didUpdate
         if (this.props.isVisible) {
             this.setLocale();
+        }
+        if (this.props.preLoadedExtensions) {
+            window.setTimeout(() =>
+                this.props.preLoadedExtensions.forEach(extension =>
+                    this.props.vm.extensionManager.loadExtensionURL(extension)
+                ), 1000
+            );
+            // Select the category of the last loaded extension.
+            window.setTimeout(() => {
+                if (this.props.preLoadedExtensions.length > 0) {
+                    this.withToolboxUpdates(() => {
+                        this.workspace.toolbox_.setSelectedCategoryById(
+                            this.props.preLoadedExtensions[this.props.preLoadedExtensions.length - 1]);
+                    });
+                }
+            }, 2000);
         }
     }
     shouldComponentUpdate (nextProps, nextState) {
@@ -636,6 +658,7 @@ Blocks.propTypes = {
         comments: PropTypes.bool,
         collapse: PropTypes.bool
     }),
+    preLoadedExtensions: PropTypes.arrayOf(PropTypes.string),
     stageSize: PropTypes.oneOf(Object.keys(STAGE_DISPLAY_SIZES)).isRequired,
     theme: PropTypes.oneOf(Object.keys(themeMap)),
     toolboxXML: PropTypes.string,

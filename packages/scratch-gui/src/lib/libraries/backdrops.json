@@ -1,5 +1,17 @@
 [
     {
+        "name": "World map",
+        "tags": [
+            "playdata"
+        ],
+        "assetId": "61d417eea1d93c466465d4f46cc7a8fa",
+        "bitmapResolution": 2,
+        "dataFormat": "png",
+        "md5ext": "61d417eea1d93c466465d4f46cc7a8fa.png",
+        "rotationCenterX": 480,
+        "rotationCenterY": 360
+    },
+    {
         "name": "Arctic",
         "tags": [
             "outdoors",
