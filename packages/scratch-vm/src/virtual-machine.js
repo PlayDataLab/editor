@@ -59,8 +59,10 @@ class Timeline {
         this._scheduler = {PROJECT_CHANGED: null, TARGET_MOVED: null, MONITORS_UPDATE: null};
         this.clear();
 
-        this._showDebugInfo = window.location.href.match(/[?&]timelinedebug[?&]*/) !== null;
-        this._disable = window.location.href.match(/[?&]timelinedisable[?&]*/) !== null;
+        // The VM also loads outside the browser (Node tests), where there is no URL to read.
+        const href = typeof window === 'undefined' ? '' : window.location.href;
+        this._showDebugInfo = href.match(/[?&]timelinedebug[?&]*/) !== null;
+        this._disable = href.match(/[?&]timelinedisable[?&]*/) !== null;
 
         if (this._disable) {
             this.addLog(Date.now(), 'TIMELINE disabled!');
@@ -273,7 +275,7 @@ class Timeline {
     }
 
     deserialize (zip) {
-        if (zip && zip.files.hasOwnProperty(this.fileName)) {
+        if (zip && Object.prototype.hasOwnProperty.call(zip.files, this.fileName)) {
             const snapshotPromisses = [];
             const snapshotFiles = zip.file(/timeline_\d+\.jpg/);
             snapshotFiles.forEach(zipObject => snapshotPromisses.push(zipObject.async('uint8array')));
