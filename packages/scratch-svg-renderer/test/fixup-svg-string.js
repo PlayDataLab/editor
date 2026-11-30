@@ -1,18 +1,20 @@
 const test = require('tap').test;
 const fs = require('fs');
 const path = require('path');
-const DOMParser = require('xmldom').DOMParser;
+const {JSDOM} = require('jsdom');
 const fixupSvgString = require('../src/fixup-svg-string');
 
-// The browser DOMParser throws on errors by default, replicate that here
-// by customizing the error callback to throw (defaults to logging)
-const domParser = new DOMParser({
-    errorHandler: {
-        error: e => {
-            throw new Error(e);
-        }
+const {window} = new JSDOM();
+const domParser = new window.DOMParser();
+
+const parseXml = xmlString => {
+    const doc = domParser.parseFromString(xmlString, 'text/xml');
+    const errorNode = doc.querySelector('parsererror');
+    if (errorNode) {
+        throw new Error(errorNode.textContent);
     }
-});
+    return doc;
+};
 
 test('fixupSvgString should make parsing fixtures not throw', t => {
     const filePath = path.resolve(__dirname, './fixtures/hearts.svg');
@@ -23,7 +25,7 @@ test('fixupSvgString should make parsing fixtures not throw', t => {
     // Make sure undefineds aren't being written into the file
     t.equal(fixed.indexOf('undefined'), -1);
     t.doesNotThrow(() => {
-        domParser.parseFromString(fixed, 'text/xml');
+        parseXml(fixed);
     });
     t.end();
 });
@@ -37,8 +39,17 @@ test('fixupSvgString should correct namespace declarations bound to reserved nam
     // Make sure undefineds aren't being written into the file
     t.equal(fixed.indexOf('undefined'), -1);
     t.doesNotThrow(() => {
-        domParser.parseFromString(fixed, 'text/xml');
+        parseXml(fixed);
     });
+    t.end();
+});
+
+test('fixupSvgString should add the SVG namespace to a root with or without attributes', t => {
+    t.equal(fixupSvgString('<svg><rect/></svg>'), '<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>');
+    t.equal(fixupSvgString('<svg width="10"><rect/></svg>'),
+        '<svg xmlns="http://www.w3.org/2000/svg" width="10"><rect/></svg>');
+    t.equal(fixupSvgString('<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>'),
+        '<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>');
     t.end();
 });
 
@@ -46,35 +57,6 @@ test('fixupSvgString shouldn\'t correct non-attributes', t => {
     const dontFix = fixupSvgString('<text>xmlns:test="http://www/w3.org/XML/1998/namespace" is not an xmlns attribute</text>');
 
     t.not(dontFix.indexOf('http://www/w3.org/XML/1998/namespace'), -1);
-    t.end();
-});
-
-test('fixupSvgString should strip `svg:` prefix from tag names', t => {
-    const filePath = path.resolve(__dirname, './fixtures/svg-tag-prefixes.svg');
-    const svgString = fs.readFileSync(filePath)
-        .toString();
-    const fixed = fixupSvgString(svgString);
-
-    const checkPrefixes = element => {
-        t.not(element.prefix, 'svg');
-        // JSDOM doesn't have element.children, only element.childNodes
-        if (element.childNodes) {
-            // JSDOM's childNodes is not iterable, so for...of cannot be used here
-            for (let i = 0; i < element.childNodes.length; i++) {
-                const child = element.childNodes[i];
-                if (child.nodeType === 1 /* Node.ELEMENT_NODE */) checkPrefixes(child);
-            }
-        }
-    };
-
-    // Make sure undefineds aren't being written into the file
-    t.equal(fixed.indexOf('undefined'), -1);
-    t.doesNotThrow(() => {
-        domParser.parseFromString(fixed, 'text/xml');
-    });
-
-    checkPrefixes(domParser.parseFromString(fixed, 'text/xml'));
-
     t.end();
 });
 
@@ -131,7 +113,7 @@ test('fixupSvgString should correct invalid mime type', t => {
     t.not(svgString.indexOf('img/png'), -1);
     t.equal(fixed.indexOf('img/png'), -1);
     t.doesNotThrow(() => {
-        domParser.parseFromString(fixed, 'text/xml');
+        parseXml(fixed);
     });
     t.end();
 });

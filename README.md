@@ -12,9 +12,14 @@ The `packages` directory in this repository contains:
 
 - `scratch-gui` provides the buttons, menus, and other elements that you interact with when creating and editing a
   project. It's also the "glue" that brings most of the other modules together at runtime.
+- `scratch-media-lib-scripts` builds (or rebuilds) media libraries for the editor.
+- `scratch-paint` provides a way to draw vector (SVG) or bitmap (PNG) images for costumes and backdrops.
 - `scratch-render` draws backdrops, sprites, and clones on the stage.
+- `scratch-storage` helps load project assets like images and sounds. It also provides `ScratchFetch`, a customized
+  wrapper around `fetch`.
 - `scratch-svg-renderer` processes SVG (vector) images for use with Scratch projects.
 - `scratch-vm` is the virtual machine that runs Scratch projects.
+- `task-herder` manages queues of tasks with throttling and concurrency limits.
 
 _Please add to this list as more packages are migrated to the monorepo._
 
@@ -39,7 +44,7 @@ The existing repositories will be archived and made read-only. Those repositorie
 information, including but not limited to issues and pull requests. We plan to keep that information available for
 reference, and to selectively migrate it to this new repository.
 
-## Thank you!
+## Thank you
 
 Scratch would not be what it is today without help from the global community of Scratchers and open-source
 contributors. Thank you for your contributions and support. _[Scratch on!](https://scratch.mit.edu/projects/65347738/fullscreen/)_
@@ -47,5 +52,5 @@ contributors. Thank you for your contributions and support. _[Scratch on!](https
 ## Donate
 
 We provide [Scratch](https://scratch.mit.edu) free of charge, and want to keep it that way! Please consider making a
-[donation](https://secure.donationpay.org/scratchfoundation/) to support our continued engineering, design, community,
-and resource development efforts. Donations of any size are appreciated. Thank you!
+[donation](https://www.scratchfoundation.org/donate) to support our continued engineering, design, community, and
+resource development efforts. Donations of any size are appreciated. Thank you!

@@ -50,7 +50,21 @@ const baseConfig = new ScratchWebpackConfigBuilder(
             fallback: {
                 Buffer: require.resolve('buffer/'),
                 stream: require.resolve('stream-browserify')
-            }
+            },
+            symlinks: false
+        }
+    })
+    .addModuleRule({
+        test: /\.[cm]?jsx?$/,
+        include: [
+            /node_modules[\\/]@scratch[\\/]scratch-paint[\\/]src[\\/]/
+        ],
+        loader: 'babel-loader',
+        options: {
+            presets: [
+                '@babel/preset-env',
+                '@babel/preset-react'
+            ]
         }
     })
     .addModuleRule({
@@ -87,12 +101,12 @@ const baseConfig = new ScratchWebpackConfigBuilder(
                 noErrorOnMissing: true
             },
             {
-                context: '../../node_modules/scratch-storage/dist/web',
+                context: '../../node_modules/@scratch/scratch-storage/dist/web',
                 from: 'chunks/fetch-worker.*.{js,js.map}',
                 noErrorOnMissing: true
             },
             {
-                context: '../../node_modules/scratch-storage/dist/web',
+                context: '../../node_modules/@scratch/scratch-storage/dist/web',
                 from: 'chunks/vendors-*.{js,js.map}',
                 noErrorOnMissing: true
             },
@@ -155,6 +169,7 @@ const buildConfig = baseConfig.clone()
             guistandalone: './src/playground/standalone.jsx',
             blocksonly: './src/playground/blocks-only.jsx',
             compatibilitytesting: './src/playground/compatibility-testing.jsx',
+            sitemaintenance: './src/playground/site-maintenance.jsx',
             player: './src/playground/player.jsx'
         },
         output: {
@@ -193,6 +208,13 @@ const buildConfig = baseConfig.clone()
         filename: 'compatibility-testing.html',
         template: 'src/playground/index.ejs',
         title: 'Scratch 3.0 GUI: Compatibility Testing'
+    }))
+    .addPlugin(new HtmlWebpackPlugin({
+        ...commonHtmlWebpackPluginOptions,
+        chunks: ['sitemaintenance'],
+        filename: 'site-maintenance.html',
+        template: 'src/playground/index.ejs',
+        title: 'Scratch'
     }))
     .addPlugin(new HtmlWebpackPlugin({
         ...commonHtmlWebpackPluginOptions,
