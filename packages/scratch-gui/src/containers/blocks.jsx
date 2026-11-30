@@ -170,7 +170,8 @@ class Blocks extends React.Component {
         toolboxWorkspace.registerButtonCallback('MAKE_A_VARIABLE', varListButtonCallback(''));
         toolboxWorkspace.registerButtonCallback('MAKE_A_LIST', varListButtonCallback('list'));
         toolboxWorkspace.registerButtonCallback('MAKE_A_PROCEDURE', procButtonCallback);
-        toolboxWorkspace.registerButtonCallback('DATAVIEWER_SHOW_MORE_LESS_BLOCKS', dataviewerShowMoreLessBlocks);
+        // Flyout buttons look up their callback on the target (main) workspace.
+        this.workspace.registerButtonCallback('DATAVIEWER_SHOW_MORE_LESS_BLOCKS', dataviewerShowMoreLessBlocks);
 
         // Store the xml of the toolbox that is actually rendered.
         // This is used in componentDidUpdate instead of prevProps, because
@@ -188,21 +189,16 @@ class Blocks extends React.Component {
         if (this.props.isVisible) {
             this.setLocale();
         }
-        if (this.props.preLoadedExtensions) {
-            window.setTimeout(() =>
-                this.props.preLoadedExtensions.forEach(extension =>
-                    this.props.vm.extensionManager.loadExtensionURL(extension)
-                ), 1000
-            );
-            // Select the category of the last loaded extension.
+        if (this.props.preLoadedExtensions && this.props.preLoadedExtensions.length > 0) {
+            const extensions = this.props.preLoadedExtensions;
             window.setTimeout(() => {
-                if (this.props.preLoadedExtensions.length > 0) {
-                    this.withToolboxUpdates(() => {
-                        this.workspace.toolbox_.setSelectedCategoryById(
-                            this.props.preLoadedExtensions[this.props.preLoadedExtensions.length - 1]);
-                    });
-                }
-            }, 2000);
+                Promise.all(extensions.map(extension =>
+                    this.props.vm.extensionManager.loadExtensionURL(extension)
+                )).then(() => {
+                    // Select the category of the last loaded extension.
+                    this.handleCategorySelected(extensions[extensions.length - 1]);
+                });
+            }, 1000);
         }
 
         window.addEventListener('load-extension', () => {
