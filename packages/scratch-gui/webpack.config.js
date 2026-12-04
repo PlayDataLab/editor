@@ -52,6 +52,12 @@ const baseConfig = new ScratchWebpackConfigBuilder(
                 stream: require.resolve('stream-browserify')
             },
             symlinks: false
+        },
+        snapshot: {
+            // With `symlinks: false`, the workspace packages are resolved through node_modules/@scratch/*.
+            // Webpack treats node_modules as immutable by default, so edits to those packages would be
+            // ignored by the dev server. Keep every other package in node_modules managed.
+            managedPaths: [/^(.+?[\\/]node_modules[\\/])(?!@scratch[\\/])/]
         }
     })
     .addModuleRule({
