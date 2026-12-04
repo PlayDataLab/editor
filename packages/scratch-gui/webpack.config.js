@@ -58,6 +58,11 @@ const baseConfig = new ScratchWebpackConfigBuilder(
             // Webpack treats node_modules as immutable by default, so edits to those packages would be
             // ignored by the dev server. Keep every other package in node_modules managed.
             managedPaths: [/^(.+?[\\/]node_modules[\\/])(?!@scratch[\\/])/]
+        },
+        watchOptions: {
+            // Also watch the real paths behind those symlinks. On macOS, file system events are reported
+            // for the real path, so without this the dev server never sees edits to the workspace packages.
+            followSymlinks: true
         }
     })
     .addModuleRule({
