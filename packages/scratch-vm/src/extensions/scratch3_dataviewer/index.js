@@ -1269,7 +1269,8 @@ class Scratch3DataViewerBlocks {
                 if (line === 0) {
                     // eslint-disable-next-line no-negated-condition
                     if (columns[column] !== '') {
-                        lists[columns[column]] = [];
+                        // Adding a space if the key is numeric to keep the order of the keys
+                        lists[isNaN(columns[column]) ? columns[column] : ` ${columns[column]}`] = [];
                     // Ignore values starting from the first unamed column
                     } else {
                         maxColumns = column;

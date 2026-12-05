@@ -1073,3 +1073,26 @@ test('Create lists from CSV', t => {
         t.end();
     });
 });
+
+test('Create lists from CSV with numbers in the header', t => {
+    const setup = setupDataViewer();
+
+    const URL = 'https://example.com/population.csv';
+    downloads[URL] = Promise.resolve(new Response('country,2002,2001\nBrazil,20,10\nChile,40,30'));
+
+    setup.dv.createListsFromURL({URL: URL})
+        .then(() => {
+            // The space keeps the lists in the same order as the columns.
+            t.same(setup.dv.getDataMenu().map(item => item.text), ['country', ' 2002', ' 2001']);
+            t.same(setup.dv._data('country').value, ['Brazil', 'Chile']);
+            t.same(setup.dv._data(' 2002').value, ['20', '40']);
+            t.same(setup.dv._data(' 2001').value, ['10', '30']);
+
+            return setup.dv.readCSVDataFromURL({URL: URL, COLUMN: '1', LINE: '2'});
+        })
+        .then(data => {
+            t.same(data, ['Brazil', 'Chile']);
+
+            t.end();
+        });
+});
