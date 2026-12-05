@@ -1148,7 +1148,9 @@ class Scratch3DataViewerBlocks {
             const googleAPIkey = process.env.NODE_ENV === 'production' ?
                 'AIzaSyA-P95wQTOv1exXluKxZBOb-3jGmUvYiFE' : // Prod
                 'AIzaSyCc2PwRrUNwXwCvQ-7cjkqeMcWcsoPlt5Q'; // Dev
-            urlBase = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?includeGridData=true&key=${googleAPIkey}`;
+            // Only what _convertGoogleSheetsToLists reads. The full response is many times larger.
+            const fields = 'sheets.data.rowData.values(effectiveValue,formattedValue,userEnteredFormat.numberFormat)';
+            urlBase = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=${fields}&key=${googleAPIkey}`;
         }
         return [urlBase, googleSheets && googleSheets.length > 0];
     }
