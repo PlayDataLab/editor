@@ -1245,12 +1245,53 @@ class Scratch3DataViewerBlocks {
         return lists;
     }
 
+    // Splits CSV text into lines of values. Values with commas, quotes or line breaks are enclosed in double quotes,
+    // and a double quote inside them is written twice.
+    _parseCSV (text) {
+        const lines = [];
+        let values = [];
+        let value = '';
+        let quoted = false;
+        for (let i = 0; i < text.length; i++) {
+            const char = text[i];
+            if (quoted) {
+                if (char === '"' && text[i + 1] === '"') {
+                    value += '"';
+                    i++;
+                } else if (char === '"') {
+                    quoted = false;
+                } else {
+                    value += char;
+                }
+            } else if (char === '"') {
+                quoted = true;
+            } else if (char === ',') {
+                values.push(value);
+                value = '';
+            } else if (char === '\n' || char === '\r') {
+                if (char === '\r' && text[i + 1] === '\n') i++;
+                values.push(value);
+                lines.push(values);
+                values = [];
+                value = '';
+            } else {
+                value += char;
+            }
+        }
+        // The last line has no line break, unless the file ends with one.
+        if (value !== '' || values.length > 0) {
+            values.push(value);
+            lines.push(values);
+        }
+        return lines;
+    }
+
     _convertCSVToLists (body) {
-        const lines = body.toString().split('\n');
+        const lines = this._parseCSV(body.toString());
         const lists = {};
         let maxColumns;
         for (let line = 0; line < lines.length; line += 1) {
-            const columns = lines[line].trim().split(',');
+            const columns = lines[line];
             // maxColumns might be overwrite if there are any unamed column.
             if (line === 0) {
                 maxColumns = columns.length;

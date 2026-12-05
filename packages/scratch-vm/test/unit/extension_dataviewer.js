@@ -1146,3 +1146,31 @@ test('Read ThingSpeak data with an empty value', t => {
         t.end();
     });
 });
+
+test('Create lists from CSV with quoted values', t => {
+    const setup = setupDataViewer();
+
+    const URL = 'https://example.com/quoted.csv';
+    downloads[URL] = Promise.resolve('city,temperature\n"Rio, RJ","25,5"\n"The ""Hot"" City",40');
+
+    setup.dv.createListsFromURL({URL: URL}).then(() => {
+        t.same(setup.dv._data('city').value, ['Rio, RJ', 'The "Hot" City']);
+        t.same(setup.dv._data('temperature').value, ['25,5', '40']);
+
+        t.end();
+    });
+});
+
+test('Create lists from CSV that ends with a line break', t => {
+    const setup = setupDataViewer();
+
+    const URL = 'https://example.com/line-break.csv';
+    downloads[URL] = Promise.resolve('city,temperature\r\nNatal,30\r\nRecife,31\r\n');
+
+    setup.dv.createListsFromURL({URL: URL}).then(() => {
+        t.same(setup.dv._data('city').value, ['Natal', 'Recife']);
+        t.same(setup.dv._data('temperature').value, ['30', '31']);
+
+        t.end();
+    });
+});
