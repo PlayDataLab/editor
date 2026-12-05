@@ -56,8 +56,8 @@ const baseConfig = new ScratchWebpackConfigBuilder(
         snapshot: {
             // With `symlinks: false`, the workspace packages are resolved through node_modules/@scratch/*.
             // Webpack treats node_modules as immutable by default, so edits to those packages would be
-            // ignored by the dev server. Keep every other package in node_modules managed.
-            managedPaths: [/^(.+?[\\/]node_modules[\\/])(?!@scratch[\\/])/]
+            // ignored by the dev server.
+            unmanagedPaths: [/[\\/]node_modules[\\/]@scratch[\\/]/]
         },
         watchOptions: {
             // Also watch the real paths behind those symlinks. On macOS, file system events are reported
