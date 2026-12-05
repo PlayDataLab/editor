@@ -1174,3 +1174,46 @@ test('Create lists from CSV that ends with a line break', t => {
         t.end();
     });
 });
+
+// Loading the VM starts the Timeline, which then records the events of everything running in this process,
+// so the Timeline tests come last and load it only when they start.
+const newVirtualMachine = () => {
+    const VirtualMachine = require('../../src/virtual-machine');
+    return new VirtualMachine();
+};
+
+const timelineEvents = vm => Object.values(JSON.parse(vm.timeline.export()))
+    .map(frame => (typeof frame === 'string' ? frame : frame.event));
+
+test('Timeline can be turned off and on again', t => {
+    const vm = newVirtualMachine();
+    t.ok(vm.timeline.enabled);
+
+    vm.emit('renameSprite*', {oldName: 'Sprite1', newName: 'Cat'});
+    t.ok(timelineEvents(vm).includes('renameSprite*'));
+
+    vm.timeline.setEnabled(false);
+    t.notOk(vm.timeline.enabled);
+    vm.emit('renameCostume*', {oldName: 'costume1', newName: 'happy'});
+    t.notOk(timelineEvents(vm).includes('renameCostume*'));
+    // What was recorded before is kept.
+    t.ok(timelineEvents(vm).includes('renameSprite*'));
+
+    vm.timeline.setEnabled(true);
+    vm.emit('renameSound*', {oldName: 'Meow', newName: 'Purr'});
+    t.same(timelineEvents(vm).slice(-3), ['TIMELINE disabled!', 'TIMELINE enabled!', 'renameSound*']);
+
+    t.end();
+});
+
+test('Timeline starts over when a project loads while it is off', t => {
+    const vm = newVirtualMachine();
+    vm.emit('renameSprite*', {oldName: 'Sprite1', newName: 'Cat'});
+
+    vm.timeline.setEnabled(false);
+    vm.emit('loadProject*');
+    t.same(timelineEvents(vm), ['newProject*', 'TIMELINE disabled!']);
+
+    vm.timeline.setEnabled(true);
+    t.end();
+});

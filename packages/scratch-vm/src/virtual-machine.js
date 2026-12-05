@@ -50,9 +50,6 @@ const TimelineVersion = '1.1';
 
 class Timeline {
     constructor () {
-        const _timeline = this;
-        const _eventEmitterOriginalEmit = EventEmitter.prototype.emit;
-
         this._sb3 = require('./serialization/sb3');
         this.fileName = 'timeline.json';
 
@@ -64,16 +61,41 @@ class Timeline {
         this._showDebugInfo = href.match(/[?&]timelinedebug[?&]*/) !== null;
         this._disable = href.match(/[?&]timelinedisable[?&]*/) !== null;
 
+        this._listening = false;
         if (this._disable) {
             this.addLog(Date.now(), 'TIMELINE disabled!');
         } else {
-            Object.assign(EventEmitter.prototype, {
-                emit: function (...args) {
-                    _timeline.add(this, args);
-                    return _eventEmitterOriginalEmit.apply(this, args);
-                }
-            });
+            this._listen();
         }
+    }
+
+    // Records every event emitted in the VM. Once started it stays on: add() ignores events while disabled.
+    _listen () {
+        if (this._listening) return;
+        this._listening = true;
+        const _timeline = this;
+        const _eventEmitterOriginalEmit = EventEmitter.prototype.emit;
+        Object.assign(EventEmitter.prototype, {
+            emit: function (...args) {
+                _timeline.add(this, args);
+                return _eventEmitterOriginalEmit.apply(this, args);
+            }
+        });
+    }
+
+    get enabled () {
+        return !this._disable;
+    }
+
+    // What was recorded is kept when the Timeline is turned off, and saved with the project.
+    setEnabled (enabled) {
+        if (enabled === this.enabled) return;
+        this._disable = !enabled;
+        const frame = enabled ? 'TIMELINE enabled!' : 'TIMELINE disabled!';
+        const timestamp = Date.now();
+        this.addLog(timestamp, frame);
+        this.showEvent(timestamp, eventTypes.log, frame);
+        if (enabled) this._listen();
     }
 
     clear () {
@@ -131,6 +153,14 @@ class Timeline {
 
     async add (emitter, emitterArguments) {
         const event = emitterArguments[0];
+        if (this._disable) {
+            // A new project starts a new timeline, so nothing from the previous project is saved with it.
+            if (event === 'loadProject*') {
+                this.clear();
+                this.addLog(Date.now(), 'TIMELINE disabled!');
+            }
+            return;
+        }
         const className = emitter.constructor.name;
         const frame = {classname: className, event: event};
         const timestamp = Date.now();
@@ -699,6 +729,14 @@ class VirtualMachine extends EventEmitter {
     /*
      * @type {Array<object>} Array of all costumes and sounds currently in the runtime
      */
+    /**
+     * The Playdata Timeline, which records the user's actions and is saved with the project.
+     * @type {Timeline}
+     */
+    get timeline () {
+        return timeline;
+    }
+
     get assets () {
         return this.runtime.targets.reduce((acc, target) => (
             acc

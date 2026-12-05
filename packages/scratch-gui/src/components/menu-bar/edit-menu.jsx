@@ -12,6 +12,7 @@ import useMenuNavigation from '../../hooks/use-menu-navigation';
 import dropdownCaret from './dropdown-caret.svg';
 import DeletionRestorer from '../../containers/deletion-restorer.jsx';
 import TurboMode from '../../containers/turbo-mode.jsx';
+import TimelineMode from '../../containers/timeline-mode.jsx';
 
 const editMenuAriaMessage = defineMessage({
     id: 'gui.aria.editMenu',
@@ -98,6 +99,27 @@ const EditMenu = ({
                             )}
                         </MenuItem>
                     )}</TurboMode>
+                    <TimelineMode>{(toggleTimeline, {timelineEnabled}) => (
+                        <MenuItem
+                            onClick={toggleTimeline}
+                            isDataMenuItem
+                            onParentKeyDown={handleKeyDownOpenMenu}
+                        >
+                            {timelineEnabled ? (
+                                <FormattedMessage
+                                    defaultMessage="Turn off Timeline"
+                                    description="Menu bar item for turning off the PlayData Timeline"
+                                    id="gui.menuBar.timelineOff"
+                                />
+                            ) : (
+                                <FormattedMessage
+                                    defaultMessage="Turn on Timeline"
+                                    description="Menu bar item for turning on the PlayData Timeline"
+                                    id="gui.menuBar.timelineOn"
+                                />
+                            )}
+                        </MenuItem>
+                    )}</TimelineMode>
                 </MenuSection>
             </MenuBarMenu>
         </button>
