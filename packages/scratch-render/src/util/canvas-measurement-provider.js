@@ -17,14 +17,14 @@ class CanvasMeasurementProvider {
      * Called by the TextWrapper before a batch of zero or more calls to measureText().
      */
     beginMeasurementSession () {
-
+        
     }
 
     /**
      * Called by the TextWrapper after a batch of zero or more calls to measureText().
      */
     endMeasurementSession () {
-
+        
     }
 
     setFontAndSize (font, fontSize) {
