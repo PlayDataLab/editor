@@ -1155,52 +1155,39 @@ class Scratch3DataViewerBlocks {
         return [urlBase, googleSheets && googleSheets.length > 0];
     }
 
+    // Fails if the server takes too long to respond.
+    _download (url) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(new Error('Request timeout')), serverTimeoutMs);
+        return fetch(url, {signal: controller.signal})
+            .finally(() => clearTimeout(timeoutId))
+            .then(response => {
+                if (response.status !== 200) {
+                    throw new Error('statusCode != 200');
+                }
+                return response.text();
+            });
+    }
+
     readCSVDataFromURL(args) {
         if (args.URL.trim() && args.COLUMN && args.LINE) {
             const [urlBase, isGoogleSpreadsheet] = this._resolveURLBase(args.URL.trim());
             const column = args.COLUMN - 1;
             
-            return new Promise((resolve, reject) => {
-                // Cria AbortController para timeout
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => {
-                    controller.abort();
-                    reject(new Error('Request timeout'));
-                }, serverTimeoutMs);
-                // ATENÇÂO: Trocar para const {fetchWithTimeout} = require('../../util/fetch-with-timeout');
-                // trocar também em render-gui.jsx -> fetch(projectFile)
-                fetch(urlBase, { 
-                    signal: controller.signal,
-                    method: 'GET'
-                })
-                .then(response => {
-                    clearTimeout(timeoutId);
-                    
-                    if (response.status !== 200) {
-                        return reject('statusCode != 200');
-                    }
-                    
-                    return response.text();
-                })
-                .then(body => {
-                    let lists;
-                    if (isGoogleSpreadsheet) {
-                        lists = this._convertGoogleSheetsToLists(body);
-                    } else {
-                        lists = this._convertCSVToLists(body);
-                    }
-                    
-                    const data = lists[Object.keys(lists)[column]];
-                    if (typeof data === 'undefined' || data.length === 0) {
-                        return resolve('');
-                    }
-                    
-                    return resolve(data);
-                })
-                .catch(err => {
-                    clearTimeout(timeoutId);
-                    reject(err);
-                });
+            return this._download(urlBase).then(body => {
+                let lists;
+                if (isGoogleSpreadsheet) {
+                    lists = this._convertGoogleSheetsToLists(body);
+                } else {
+                    lists = this._convertCSVToLists(body);
+                }
+
+                const data = lists[Object.keys(lists)[column]];
+                if (typeof data === 'undefined' || data.length === 0) {
+                    return '';
+                }
+
+                return data;
             });
         }
     }
@@ -1208,13 +1195,14 @@ class Scratch3DataViewerBlocks {
     _convertGoogleSheetsToLists (body) {
         const json = JSON.parse(body.toString());
 
-        const rows = json.sheets[0].data[0].rowData;
-        let maxColumns = rows[0].values.length;
+        // Empty rows have no values.
+        const rows = json.sheets[0].data[0].rowData.map(row => row.values || []);
+        let maxColumns = rows[0].length;
         const lists = {};
         for (let row = 0; row < rows.length; row++) {
             for (let col = 0; col < maxColumns; col++) {
                 let value;
-                const colValue = rows[row].values[col];
+                const colValue = rows[row][col];
                 if (typeof colValue !== 'undefined' && colValue.effectiveValue) {
                     if (colValue.effectiveValue.hasOwnProperty('numberValue')) {
                         value = colValue.effectiveValue.numberValue;
@@ -1289,56 +1277,27 @@ class Scratch3DataViewerBlocks {
     createListsFromURL (args) {
         if (args.URL.trim()) {
             const [urlBase, isGoogleSpreadsheet] = this._resolveURLBase(args.URL.trim());
-            return new Promise((resolve, reject) => {
-                // Cria AbortController para timeout
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => {
-                    controller.abort();
-                    reject(new Error('Request timeout'));
-                }, serverTimeoutMs);
-                // ATENÇÂO: Trocar para const {fetchWithTimeout} = require('../../util/fetch-with-timeout');
-                // trocar também em render-gui.jsx -> fetch(projectFile)
-                fetch(urlBase, { 
-                    signal: controller.signal,
-                    method: 'GET'
-                })
-                .then(response => {
-                    clearTimeout(timeoutId);
-                    
-                    if (response.status !== 200) {
-                        return reject('statusCode != 200');
-                    }
-                    
-                    return response.text();
-                })
-                .then(body => {
-                    let lists;
-                    if (isGoogleSpreadsheet) {
-                        lists = this._convertGoogleSheetsToLists(body);
-                    } else {
-                        lists = this._convertCSVToLists(body);
-                    }
-                    for (const [key, value] of Object.entries(lists)) {
-                        this._data(key).value = value;
-                        this._data(key)._monitorUpToDate = false;
-                    }
-                    
-                    const deleteMyList = Object.keys(lists).length > 0;
-                    if (this._data(this.MY_LIST_ID).value.length === 0 && deleteMyList) {
-                        this.dataBlocks.hideList({LIST: {id: this.MY_LIST_ID}});
-                        const stage = this._runtime.getTargetForStage();
-                        stage.deleteVariable(this.MY_LIST_ID);
-                    }
+            return this._download(urlBase).then(body => {
+                let lists;
+                if (isGoogleSpreadsheet) {
+                    lists = this._convertGoogleSheetsToLists(body);
+                } else {
+                    lists = this._convertCSVToLists(body);
+                }
+                for (const [key, value] of Object.entries(lists)) {
+                    this._data(key).value = value;
+                    this._data(key)._monitorUpToDate = false;
+                }
 
-                    // Show new variables on toolbox.
-                    this._runtime.requestToolboxExtensionsUpdate();
+                const deleteMyList = Object.keys(lists).length > 0;
+                if (this._data(this.MY_LIST_ID).value.length === 0 && deleteMyList) {
+                    this.dataBlocks.hideList({LIST: {id: this.MY_LIST_ID}});
+                    const stage = this._runtime.getTargetForStage();
+                    stage.deleteVariable(this.MY_LIST_ID);
+                }
 
-                    return resolve();
-                })
-                .catch(err => {
-                    clearTimeout(timeoutId);
-                    reject(err);
-                });
+                // Show new variables on toolbox.
+                this._runtime.requestToolboxExtensionsUpdate();
             });
         }
     }
@@ -1355,48 +1314,19 @@ class Scratch3DataViewerBlocks {
             const field = args.FIELD;
             const urlBase = `https://thingspeak.com/channels/${channel}/field/${field}.json`;
 
-            return new Promise((resolve, reject) => {
-                // Cria AbortController para timeout
-                const controller = new AbortController();
-                const timeoutId = setTimeout(() => {
-                    controller.abort();
-                    reject(new Error('Request timeout'));
-                }, serverTimeoutMs);
-                // ATENÇÂO: Trocar para const {fetchWithTimeout} = require('../../util/fetch-with-timeout');
-                // trocar também em render-gui.jsx -> fetch(projectFile)
-                fetch(urlBase, { 
-                    signal: controller.signal,
-                    method: 'GET'
-                })
-                .then(response => {
-                    clearTimeout(timeoutId);
-                    
-                    if (response.status !== 200) {
-                        return reject('statusCode != 200');
-                    }
-                    
-                    return response.text();
-                })
-                .then(body => {
-                    const feeds = JSON.parse(body).feeds;
-                    const data = [];
-                    let dataIndex = 0;
-                    for (const idx in feeds) {
-                        if (feeds[idx].hasOwnProperty(`field${field}`)) {
-                            const value = feeds[idx][`field${field}`].trim();
-                            if (value && !isNaN(value)) {
-                                data[dataIndex] = Cast.toNumber(value);
-                                dataIndex++;
-                            }
+            return this._download(urlBase).then(body => {
+                const feeds = JSON.parse(body).feeds;
+                const data = [];
+                let dataIndex = 0;
+                for (const idx in feeds) {
+                    if (feeds[idx].hasOwnProperty(`field${field}`)) {
+                        const value = feeds[idx][`field${field}`].trim();
+                        if (value && !isNaN(value)) {
+                            data[dataIndex] = Cast.toNumber(value);
+                            dataIndex++;
                         }
                     }
-
-                    return resolve();
-                })
-                .catch(err => {
-                    clearTimeout(timeoutId);
-                    reject(err);
-                });
+                }
             });
         }
     }
