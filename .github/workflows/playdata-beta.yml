@@ -2,11 +2,20 @@ name: Publish PlayData Beta
 
 # Builds the production editor and publishes it to the beta/ folder of the gh-pages branch
 # (https://playdatalab.github.io/editor/beta/). The other folders of gh-pages are left as they are.
+# Every publication adds the changed files to the repository history, so it only runs when the editor changes.
 
 on:
   push:
     branches:
       - playdata
+    paths:
+      - 'packages/**'
+      - '!packages/*/test/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.nvmrc'
+      - '.github/workflows/playdata-beta.yml'
+      - '.github/actions/**'
   workflow_dispatch:
 
 concurrency:
@@ -39,6 +48,9 @@ jobs:
           NODE_ENV: production
           BUILD_TYPE: dev
         run: npx webpack
+      - name: Remove the source maps
+        # They are almost half of the build and change on every build.
+        run: find packages/scratch-gui/build -name '*.map' -delete
       - name: Publish to beta/
         uses: ./.github/actions/deploy-pages-with-retry
         with:
