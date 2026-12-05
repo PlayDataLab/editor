@@ -726,7 +726,9 @@ class Scratch3DataViewerBlocks {
                 allBlocks.orderListAllLists,
                 '---',
                 allBlocks.mapDataFromTo,
-                allBlocks.setData
+                allBlocks.setData,
+                '---',
+                allBlocks.readThingSpeakData
             );
         }
         // if we try load a project with the extra blocks using the minimal-block version,
