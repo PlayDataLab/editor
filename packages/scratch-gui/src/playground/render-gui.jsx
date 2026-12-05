@@ -24,6 +24,38 @@ const handleTelemetryModalOptOut = () => {
     log('User opted out of telemetry');
 };
 
+const onVmInit = vm => {
+    // jaafreitas: This code shouldn't be merged into production branch
+    // Load a project from a URL. Example: ?project_url=/example.sb3
+    let projectLoaded = false;
+    // We need to wait the VM start and the default project to be loaded before
+    // trying to load the url project, otherwiste we can get a mix of both.
+    vm.runtime.on('PROJECT_LOADED', () => {
+        if (!projectLoaded) {
+            const projectFileMatches = window.location.href.match(/[?&]project_url=([^&]*)&?/);
+            const projectFile = projectFileMatches ? decodeURIComponent(projectFileMatches[1]) : null;
+            if (projectFile) {
+                fetch(projectFile)
+                    .then(response => {
+                        if (response.ok) {
+                            return response.arrayBuffer();
+                        } log.error(`Failed to fetch project: ${response.statusText}`);
+                    })
+                    .then(arrayBuffer => {
+                        if (arrayBuffer) {
+                            projectLoaded = true;
+                            vm.loadProject(arrayBuffer)
+                                .catch(error => {
+                                    projectLoaded = false;
+                                    log.error(`Failed to load project. ${error}`);
+                                });
+                        }
+                    });
+            }
+        }
+    });
+};
+
 /*
  * Render the GUI playground. This is a separate function because importing anything
  * that instantiates the VM causes unsupported browsers to crash
@@ -57,38 +89,6 @@ export default appTarget => {
         }
     }
 
-    const onVmInit = vm => {
-        // jaafreitas: This code shouldn't be merged into production branch
-        // Load a project from a URL. Example: ?project_url=/example.sb3
-        let projectLoaded = false;
-        // We need to wait the VM start and the default project to be loaded before
-        // trying to load the url project, otherwiste we can get a mix of both.
-        vm.runtime.on('PROJECT_LOADED', () => {
-            if (!projectLoaded) {
-                const projectFileMatches = window.location.href.match(/[?&]project_url=([^&]*)&?/);
-                const projectFile = projectFileMatches ? decodeURIComponent(projectFileMatches[1]) : null;
-                if (projectFile) {
-                    fetch(projectFile)
-                        .then(response => {
-                            if (response.ok) {
-                                return response.arrayBuffer();
-                            } console.error(`Failed to fetch project: ${response.statusText}`);
-                        })
-                        .then(arrayBuffer => {
-                            if (arrayBuffer) {
-                                projectLoaded = true;
-                                vm.loadProject(arrayBuffer)
-                                    .catch(error => {
-                                        projectLoaded = false;
-                                        console.error(`Failed to load project. ${error}`);
-                                    });
-                            }
-                        });
-                }
-            }
-        });
-    };
-
     if (process.env.NODE_ENV === 'production' && typeof window === 'object') {
         // Warn before navigating away
         window.onbeforeunload = () => true;
@@ -100,6 +100,7 @@ export default appTarget => {
         // important: this is checking whether `simulateScratchDesktop` is truthy, not just defined!
         // jaafreitas: This code shouldn't be merged into production branch
         // simulateScratchDesktop ?
+        // eslint-disable-next-line no-constant-condition
         true ?
             <WrappedGui
                 canEditTitle
