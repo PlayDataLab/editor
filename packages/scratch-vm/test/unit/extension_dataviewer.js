@@ -42,6 +42,14 @@ const util = () => {
     };
 };
 
+// Download each spreadsheet only once and reuse it in every test.
+const download = DataViewer.prototype._download;
+const downloads = {};
+DataViewer.prototype._download = url => {
+    downloads[url] = downloads[url] || download(url);
+    return downloads[url];
+};
+
 test('spec', t => {
     const dv = new DataViewer({on: () => {}, getTargetForStage: () => {}});
 
@@ -1078,7 +1086,7 @@ test('Create lists from CSV with numbers in the header', t => {
     const setup = setupDataViewer();
 
     const URL = 'https://example.com/population.csv';
-    downloads[URL] = Promise.resolve(new Response('country,2002,2001\nBrazil,20,10\nChile,40,30'));
+    downloads[URL] = Promise.resolve('country,2002,2001\nBrazil,20,10\nChile,40,30');
 
     setup.dv.createListsFromURL({URL: URL})
         .then(() => {
@@ -1095,4 +1103,21 @@ test('Create lists from CSV with numbers in the header', t => {
 
             t.end();
         });
+});
+
+test('Create lists from Google Spreadsheet with an empty row', t => {
+    const setup = setupDataViewer();
+
+    const URL = 'https://docs.google.com/spreadsheets/d/empty-row/edit#gid=0';
+    const cell = value => ({effectiveValue: {stringValue: value}, formattedValue: value});
+    const rowData = [{values: [cell('name'), cell('city')]}, {}, {values: [cell('Ana'), cell('Natal')]}];
+    const [apiURL] = setup.dv._resolveURLBase(URL);
+    downloads[apiURL] = Promise.resolve(JSON.stringify({sheets: [{data: [{rowData: rowData}]}]}));
+
+    setup.dv.createListsFromURL({URL: URL}).then(() => {
+        t.same(setup.dv._data('name').value, ['', 'Ana']);
+        t.same(setup.dv._data('city').value, ['', 'Natal']);
+
+        t.end();
+    });
 });
