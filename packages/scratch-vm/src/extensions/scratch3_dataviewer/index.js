@@ -1144,10 +1144,10 @@ class Scratch3DataViewerBlocks {
         let urlBase = URL;
         if (googleSheets) {
             const spreadsheetId = googleSheets[1];
-            // Prod
-            const googleAPIkey = 'AIzaSyA-P95wQTOv1exXluKxZBOb-3jGmUvYiFE';
-            // Dev
-            // const googleAPIkey = 'AIzaSyCc2PwRrUNwXwCvQ-7cjkqeMcWcsoPlt5Q';
+            // eslint-disable-next-line no-undef
+            const googleAPIkey = process.env.NODE_ENV === 'production' ?
+                'AIzaSyA-P95wQTOv1exXluKxZBOb-3jGmUvYiFE' : // Prod
+                'AIzaSyCc2PwRrUNwXwCvQ-7cjkqeMcWcsoPlt5Q'; // Dev
             urlBase = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?includeGridData=true&key=${googleAPIkey}`;
         }
         return [urlBase, googleSheets && googleSheets.length > 0];
