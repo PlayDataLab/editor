@@ -828,29 +828,29 @@ test('Data Menu', t => {
     t.equal(items[0].value, setup.dv.MY_LIST_ID);
     t.equal(setup.dv.getDataMenuDefaultValue(), setup.dv.MY_LIST_ID);
 
-    // Add another variables that should appear before others
+    // Lists appear in creation order
     const stage = setup.dv._runtime.getTargetForStage();
-    stage.lookupOrCreateList('a1', 'aaa1'); // id, name
+    stage.lookupOrCreateList('b1', 'bbb1'); // id, name
     stage.lookupOrCreateList('A2', 'Aaa2'); // id, name
     items = setup.dv.getDataMenu();
     t.equal(items.length, 3);
-    t.equal(items[0].text, 'aaa1');
-    t.equal(items[0].value, 'a1');
-    t.equal(items[1].text, 'Aaa2');
-    t.equal(items[1].value, 'A2');
-    t.equal(items[2].text, 'my list');
-    t.equal(items[2].value, setup.dv.MY_LIST_ID);
-    t.equal(setup.dv.getDataMenuDefaultValue(), 'a1');
+    t.equal(items[0].text, 'my list');
+    t.equal(items[0].value, setup.dv.MY_LIST_ID);
+    t.equal(items[1].text, 'bbb1');
+    t.equal(items[1].value, 'b1');
+    t.equal(items[2].text, 'Aaa2');
+    t.equal(items[2].value, 'A2');
+    t.equal(setup.dv.getDataMenuDefaultValue(), setup.dv.MY_LIST_ID);
 
     // Delete the default menu list
-    stage.deleteVariable('a1');
+    stage.deleteVariable(setup.dv.MY_LIST_ID);
     items = setup.dv.getDataMenu();
     t.equal(items.length, 2);
-    t.equal(items[0].text, 'Aaa2');
-    t.equal(items[0].value, 'A2');
-    t.equal(items[1].text, 'my list');
-    t.equal(items[1].value, setup.dv.MY_LIST_ID);
-    t.equal(setup.dv.getDataMenuDefaultValue(), 'A2');
+    t.equal(items[0].text, 'bbb1');
+    t.equal(items[0].value, 'b1');
+    t.equal(items[1].text, 'Aaa2');
+    t.equal(items[1].value, 'A2');
+    t.equal(setup.dv.getDataMenuDefaultValue(), 'b1');
 
     t.end();
 });
