@@ -68,9 +68,9 @@ class Timeline {
             this.addLog(Date.now(), 'TIMELINE disabled!');
         } else {
             Object.assign(EventEmitter.prototype, {
-                emit: function () {
-                    _timeline.add(this, arguments);
-                    return _eventEmitterOriginalEmit.apply(this, arguments);
+                emit: function (...args) {
+                    _timeline.add(this, args);
+                    return _eventEmitterOriginalEmit.apply(this, args);
                 }
             });
         }
@@ -243,11 +243,15 @@ class Timeline {
                 (className === 'VirtualMachine' && event === 'greenFlag*') ||
                 // Event Triggered when the stop button is clicked.
                 (className === 'VirtualMachine' && event === 'stopAll*')) {
+                // The frame is already in the log and gets the snapshot name when it is ready.
+                // eslint-disable-next-line require-atomic-updates
                 frame.fileName = await this.addSnapshot(emitter.runtime, timestamp);
             } else if (
                 // Event Triggered when no more blocks are running.
                 (className === 'Runtime' && event === 'PROJECT_RUN_STOP') ||
                 (className === 'Runtime' && event === 'saveProjectSb3*')) {
+                // The frame is already in the log and gets the snapshot name when it is ready.
+                // eslint-disable-next-line require-atomic-updates
                 frame.fileName = await this.addSnapshot(emitter, timestamp);
             }
         }

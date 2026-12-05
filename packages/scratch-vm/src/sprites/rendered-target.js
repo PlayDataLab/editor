@@ -380,7 +380,7 @@ class RenderedTarget extends Target {
 
             // Allow special skins to override max scale, like the textCostumeSkin which
             // reflows text on its own so clamping is not needed.
-            var overrideScale = this.renderer.getCurrentSkinMaxScale(this.drawableID);
+            const overrideScale = this.renderer.getCurrentSkinMaxScale(this.drawableID);
             if (overrideScale) {
                 maxScale = overrideScale;
             }
