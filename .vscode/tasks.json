@@ -1,0 +1,39 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "playdata_start",
+            "type": "npm",
+            "script": "start",
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "webpack",
+                "pattern": {
+                    "regexp": "^ERROR in (.*)$",
+                    "file": 1,
+                    "message": 1,
+                    "kind": "file"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "Project is running at",
+                    "endsPattern": "webpack .* compiled"
+                }
+            }
+        },
+        {
+            "label": "playdata_test_watch",
+            "type": "shell",
+            "command": "node --watch-path=src --watch-path=test/unit ../../node_modules/tap/dist/esm/run.mjs --disable-coverage -R terse test/unit/extension_dataviewer.js",
+            "options": {
+                "cwd": "${workspaceFolder}/packages/scratch-vm"
+            },
+            "group": {
+                "kind": "test",
+                "isDefault": true
+            },
+            "isBackground": true,
+            "problemMatcher": []
+        }
+    ]
+}

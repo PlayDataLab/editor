@@ -1,0 +1,34 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "PlayData",
+            "type": "chrome",
+            "request": "launch",
+            "preLaunchTask": "playdata_start",
+            "url": "http://localhost:8601",
+            "webRoot": "${workspaceFolder}/packages/scratch-gui",
+            // Webpack resolves the workspace packages through node_modules/@scratch.
+            // Without this mapping, breakpoints in packages/scratch-vm are never hit.
+            "sourceMapPathOverrides": {
+                "webpack://GUI/./*": "${workspaceFolder}/packages/scratch-gui/*",
+                "webpack://GUI/../../node_modules/@scratch/*": "${workspaceFolder}/packages/*",
+                "webpack://GUI/../../node_modules/*": "${workspaceFolder}/node_modules/*"
+            },
+            // Step Into skips these files, but breakpoints set in them are still hit.
+            "skipFiles": [
+                "<node_internals>/**",
+                "${workspaceFolder}/node_modules/**",
+                "**/webpack/runtime/**"
+            ]
+        },
+        {
+            "name": "PlayData test",
+            "type": "node",
+            "request": "launch",
+            "cwd": "${workspaceFolder}/packages/scratch-vm",
+            "program": "${workspaceFolder}/packages/scratch-vm/test/unit/extension_dataviewer.js",
+            "outputCapture": "std"
+        }
+    ]
+}

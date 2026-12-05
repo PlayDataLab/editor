@@ -1,0 +1,4 @@
+{
+    // Without this, any error in the Problems panel (from ESLint, for example) interrupts F5 with a prompt.
+    "debug.onTaskErrors": "debugAnyway"
+}
