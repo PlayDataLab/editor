@@ -1311,14 +1311,14 @@ class Scratch3DataViewerBlocks {
         if (args.CHANNEL && args.FIELD) {
             const channel = args.CHANNEL;
             const field = args.FIELD;
-            const urlBase = `https://thingspeak.com/channels/${channel}/field/${field}.json`;
+            const urlBase = `https://api.thingspeak.com/channels/${channel}/fields/${field}.json`;
 
             return this._download(urlBase).then(body => {
                 const feeds = JSON.parse(body).feeds;
                 const data = [];
                 let dataIndex = 0;
                 for (const idx in feeds) {
-                    if (feeds[idx].hasOwnProperty(`field${field}`)) {
+                    if (feeds[idx][`field${field}`]) {
                         const value = feeds[idx][`field${field}`].trim();
                         if (value && !isNaN(value)) {
                             data[dataIndex] = Cast.toNumber(value);
@@ -1326,6 +1326,8 @@ class Scratch3DataViewerBlocks {
                         }
                     }
                 }
+
+                return data;
             });
         }
     }

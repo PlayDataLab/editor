@@ -1121,3 +1121,28 @@ test('Create lists from Google Spreadsheet with an empty row', t => {
         t.end();
     });
 });
+
+test('Read ThingSpeak data', t => {
+    const setup = setupDataViewer();
+
+    setup.dv.readThingSpeakData({CHANNEL: 9, FIELD: 1}).then(data => {
+        t.ok(data.length > 0);
+        t.type(data[0], 'number');
+
+        t.end();
+    });
+});
+
+test('Read ThingSpeak data with an empty value', t => {
+    const setup = setupDataViewer();
+
+    downloads['https://api.thingspeak.com/channels/1/fields/2.json'] = Promise.resolve(
+        JSON.stringify({feeds: [{field2: '10'}, {field2: null}, {field2: '20.5'}]})
+    );
+
+    setup.dv.readThingSpeakData({CHANNEL: 1, FIELD: 2}).then(data => {
+        t.same(data, [10, 20.5]);
+
+        t.end();
+    });
+});
