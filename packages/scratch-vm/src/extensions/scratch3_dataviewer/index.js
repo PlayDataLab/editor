@@ -1303,7 +1303,6 @@ class Scratch3DataViewerBlocks {
     }
 
     createListsFromTemplates (args) {
-        console.log(args);
         args.URL = args.TEMPLATE;
         return this.createListsFromURL(args);
     }
@@ -1352,7 +1351,6 @@ class Scratch3DataViewerBlocks {
     }
 
     getStatistic (args) {
-        console.log(args);
         let value;
         switch (args.FNC) {
         case this.STATISTIC_AVERAGE:
