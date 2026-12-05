@@ -1,0 +1,48 @@
+name: Publish PlayData Beta
+
+# Builds the production editor and publishes it to the beta/ folder of the gh-pages branch
+# (https://playdatalab.github.io/editor/beta/). The other folders of gh-pages are left as they are.
+
+on:
+  push:
+    branches:
+      - playdata
+  workflow_dispatch:
+
+concurrency:
+  group: playdata-beta
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    name: Build and Publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          cache: 'npm'
+          node-version-file: '.nvmrc'
+      - uses: ./.github/actions/install-dependencies
+      - name: Build the packages the editor depends on
+        run: |
+          for pkg in task-herder scratch-storage scratch-svg-renderer scratch-paint scratch-render scratch-vm; do
+            npm run build -w "packages/$pkg"
+          done
+      - name: Build the editor
+        working-directory: packages/scratch-gui
+        env:
+          CI: 'true'
+          # Also selects the production Google API key in the data viewer extension.
+          NODE_ENV: production
+          BUILD_TYPE: dev
+        run: npx webpack
+      - name: Publish to beta/
+        uses: ./.github/actions/deploy-pages-with-retry
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: packages/scratch-gui/build
+          destination_dir: beta
+          full_commit_message: "chore(beta): publish playdata ${{ github.sha }}"
