@@ -1636,7 +1636,8 @@ class Scratch3DataViewerBlocks {
         if (typeof args.OLD_MAX !== 'undefined') {
             oldMax = Cast.toNumber(args.OLD_MAX);
         }
-        if (!isNaN(oldValue)) {
+        // Lists that contain text have no min or max, so their values can't be mapped.
+        if (!isNaN(oldValue) && !isNaN(oldMin) && !isNaN(oldMax)) {
             return this._mapValue(oldValue, oldMin, oldMax, newMin, newMax);
         }
     }
