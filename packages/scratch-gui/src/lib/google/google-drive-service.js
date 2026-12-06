@@ -184,6 +184,9 @@ const showPicker = async ({token, title, selectFolders, onPicked}) => {
     const builder = new google.picker.PickerBuilder()
         .setOAuthToken(token)
         .setDeveloperKey(GOOGLE_API_KEY)
+        // The Cloud project number (the prefix of the client ID): with the drive.file scope,
+        // it lets the app open the files picked here even if it did not create them.
+        .setAppId(GOOGLE_CLIENT_ID.split('-')[0])
         .setTitle(title)
         .setLocale('en')
         .enableFeature(google.picker.Feature.SUPPORT_DRIVES)
