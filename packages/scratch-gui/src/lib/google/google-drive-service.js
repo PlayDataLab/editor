@@ -1,4 +1,4 @@
-/* global google, gapi */ // loaded by the <script> tags in playground/index.ejs
+/* global google, gapi */ // loaded on demand by loadGoogleScripts()
 import log from '../log';
 
 // Set in the `.env` file (see .env.example) and injected by webpack.config.js.
@@ -62,48 +62,110 @@ const downloadFile = async (fileId, token) => {
     return response.arrayBuffer();
 };
 
+// ---------- Google scripts ----------
+
+// Nothing is requested from Google until the user chooses a Drive action.
+const GOOGLE_SIGN_IN_SCRIPT_URL = 'https://accounts.google.com/gsi/client';
+const GOOGLE_API_SCRIPT_URL = 'https://apis.google.com/js/api.js';
+
+const scriptPromises = {};
+
+const loadScript = url => {
+    if (!scriptPromises[url]) {
+        scriptPromises[url] = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = url;
+            script.async = true;
+            script.onload = resolve;
+            script.onerror = () => {
+                script.remove();
+                delete scriptPromises[url]; // so that "Try again" requests it again
+                reject(new Error(`Could not load ${url}`));
+            };
+            document.head.appendChild(script);
+        });
+    }
+    return scriptPromises[url];
+};
+
+let pickerPromise = null;
+
+const loadPicker = () => {
+    if (!pickerPromise) {
+        pickerPromise = new Promise((resolve, reject) => {
+            gapi.load('picker', {
+                callback: resolve,
+                onerror: () => {
+                    pickerPromise = null;
+                    reject(new Error('Could not load the Google Picker API'));
+                }
+            });
+        });
+    }
+    return pickerPromise;
+};
+
+/**
+ * Loads Google's sign-in and picker scripts. Safe to call many times.
+ * @returns {Promise} resolves once signIn() and the Drive pickers can be used.
+ */
+export const loadGoogleScripts = () => Promise.all([
+    loadScript(GOOGLE_SIGN_IN_SCRIPT_URL),
+    loadScript(GOOGLE_API_SCRIPT_URL).then(loadPicker)
+]);
+
 // ---------- Auth ----------
+
+// Error types of an incomplete sign-in, as reported by Google Identity Services.
+export const SIGN_IN_ERRORS = {
+    POPUP_CLOSED: 'popup_closed',
+    POPUP_FAILED_TO_OPEN: 'popup_failed_to_open'
+};
 
 let cachedToken = null;
 let cachedTokenExpiresAt = 0;
 
-const requestAuthToken = () => new Promise((resolve, reject) => {
-    if (typeof google === 'undefined' || !google.accounts) {
-        // eslint-disable-next-line no-alert
-        alert('Google APIs are still loading. Please try again in a few seconds.');
-        return reject(new Error('Google API not loaded'));
-    }
+/**
+ * @returns {boolean} true if the user signed in and the access token has not expired yet.
+ */
+export const hasValidToken = () => Boolean(cachedToken) && Date.now() < cachedTokenExpiresAt;
 
+const getToken = () => {
+    if (!hasValidToken()) {
+        throw new Error('Google Drive was used without a valid sign-in: call signIn() first');
+    }
+    return cachedToken;
+};
+
+const signInError = type => Object.assign(new Error(`Google sign-in did not complete: ${type}`), {type});
+
+/**
+ * Opens Google's sign-in popup. Browsers only allow popups right after a user action, so call this
+ * directly from a click handler, after loadGoogleScripts() has resolved.
+ * @returns {Promise} resolves when the user has signed in; rejects with an error whose `type` is
+ *     one of SIGN_IN_ERRORS, or the OAuth error code (e.g. 'access_denied').
+ */
+export const signIn = () => new Promise((resolve, reject) => {
     const client = google.accounts.oauth2.initTokenClient({
         client_id: GOOGLE_CLIENT_ID,
         scope: GOOGLE_SCOPES,
+        // Called when the authorization flow finishes, successfully or with an OAuth error.
         callback: response => {
             if (response.error) {
-                alert('Google sign-in failed.'); // eslint-disable-line no-alert
-                return reject(new Error(`Google authentication failed: ${response.error}`));
+                reject(signInError(response.error));
+                return;
             }
             cachedToken = response.access_token;
             cachedTokenExpiresAt = Date.now() + (Number(response.expires_in) * 1000) - TOKEN_EXPIRY_MARGIN_MS;
-            resolve(cachedToken);
-        }
+            resolve();
+        },
+        // Called when the popup never completes the flow (closed by the user, blocked by the browser...).
+        error_callback: error => reject(signInError(error.type))
     });
     client.requestAccessToken();
 });
 
-const getValidToken = () => (
-    cachedToken && Date.now() < cachedTokenExpiresAt ? Promise.resolve(cachedToken) : requestAuthToken()
-);
-
 // ---------- Picker ----------
-
-const loadPicker = () => new Promise((resolve, reject) => {
-    if (typeof gapi === 'undefined' || !gapi.load) {
-        // eslint-disable-next-line no-alert
-        alert('The Google file picker is not available yet. Please try again in a few seconds.');
-        return reject(new Error('Google Picker API not available'));
-    }
-    gapi.load('picker', resolve);
-});
 
 // One tab per Drive area, showing folders and .sb3 files.
 // selectFolders: true  -> clicking a folder selects it (save)
@@ -117,7 +179,7 @@ const createBrowseViews = selectFolders => PICKER_TABS.map(({label, configure}) 
 ).setLabel(label));
 
 const showPicker = async ({token, title, selectFolders, onPicked}) => {
-    await loadPicker();
+    await loadGoogleScripts();
 
     const builder = new google.picker.PickerBuilder()
         .setOAuthToken(token)
@@ -202,6 +264,7 @@ const noop = () => {};
 
 /**
  * Lets the user pick a Drive folder (or an existing .sb3) and saves the current project there.
+ * Requires a valid sign-in (see hasValidToken and signIn).
  * @param {VirtualMachine} vm the Scratch VM holding the project.
  * @param {string} fileName the .sb3 file name (same as "Save to your computer").
  * @param {object} callbacks progress callbacks, used to show Scratch's "saving" alerts:
@@ -210,7 +273,7 @@ const noop = () => {};
 export const saveToDrive = async (vm, fileName, {onStarted = noop, onSucceeded = noop, onFailed = noop} = {}) => {
     const callbacks = {onStarted, onSucceeded, onFailed};
     try {
-        const token = await getValidToken();
+        const token = getToken();
 
         await showPicker({
             token,
@@ -226,13 +289,13 @@ export const saveToDrive = async (vm, fileName, {onStarted = noop, onSucceeded =
 // ---------- Open ----------
 
 /**
- * Lets the user pick a .sb3 from their Drive.
+ * Lets the user pick a .sb3 from their Drive. Requires a valid sign-in (see hasValidToken and signIn).
  * @param {function} onLoadFromSource receives {name, fetchData}, the shape expected by
  *     SBFileUploaderHOC's onStartLoadingFromSource, which handles the actual loading.
  */
 export const openFromDrive = async onLoadFromSource => {
     try {
-        const token = await getValidToken();
+        const token = getToken();
 
         await showPicker({
             token,

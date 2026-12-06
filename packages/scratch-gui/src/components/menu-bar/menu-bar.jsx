@@ -78,7 +78,8 @@ import prehistoricLogo from './prehistoric-logo.svg';
 import oldtimeyLogo from './oldtimey-logo.svg';
 
 import sharedMessages from '../../lib/shared-messages';
-import {saveToDrive, openFromDrive} from '../../lib/google/google-drive-service.js';
+import {hasValidToken, saveToDrive, openFromDrive} from '../../lib/google/google-drive-service.js';
+import GoogleDriveModal from '../../containers/google-drive-modal.jsx';
 
 import {AccountMenuOptionsPropTypes} from '../../lib/account-menu-options';
 import AccountMenu from './account-menu.jsx';
@@ -184,8 +185,14 @@ class MenuBar extends React.Component {
             'getSaveToComputerHandler',
             'restoreOptionMessage',
             'handleSaveToDrive',
-            'handleLoadFromDrive'
+            'handleLoadFromDrive',
+            'handleDriveConnected',
+            'handleDriveModalClose'
         ]);
+        this.state = {
+            // Drive action ('save' or 'load') waiting for the user to sign in to Google
+            pendingDriveAction: null
+        };
     }
     componentDidMount () {
         document.addEventListener('keydown', this.handleKeyPress);
@@ -194,18 +201,40 @@ class MenuBar extends React.Component {
         document.removeEventListener('keydown', this.handleKeyPress);
     }
     handleSaveToDrive () {
-        // Reuse Scratch's "Saving project…" / "Project saved." messages.
-        // Same file name as "Save to your computer".
-        const fileName = getProjectFilename(this.props.projectTitle, projectTitleInitialState);
-        saveToDrive(this.props.vm, fileName, {
-            onStarted: this.props.onShowSavingAlert,
-            onSucceeded: this.props.onShowSaveSuccessAlert,
-            onFailed: this.props.onCloseSavingAlert
-        });
+        this.requestDriveAction('save');
     }
     handleLoadFromDrive () {
-        // Loading itself goes through Scratch's file uploader (confirmation, loading screen, title).
-        openFromDrive(this.props.onStartLoadingFromSource);
+        this.requestDriveAction('load');
+    }
+    requestDriveAction (action) {
+        if (hasValidToken()) {
+            this.runDriveAction(action);
+        } else {
+            this.setState({pendingDriveAction: action}); // opens GoogleDriveModal
+        }
+    }
+    handleDriveConnected () {
+        const action = this.state.pendingDriveAction;
+        this.setState({pendingDriveAction: null});
+        this.runDriveAction(action);
+    }
+    handleDriveModalClose () {
+        this.setState({pendingDriveAction: null});
+    }
+    runDriveAction (action) {
+        if (action === 'save') {
+            // Reuse Scratch's "Saving project…" / "Project saved." messages.
+            // Same file name as "Save to your computer".
+            const fileName = getProjectFilename(this.props.projectTitle, projectTitleInitialState);
+            saveToDrive(this.props.vm, fileName, {
+                onStarted: this.props.onShowSavingAlert,
+                onSucceeded: this.props.onShowSaveSuccessAlert,
+                onFailed: this.props.onCloseSavingAlert
+            });
+        } else {
+            // Loading itself goes through Scratch's file uploader (confirmation, loading screen, title).
+            openFromDrive(this.props.onStartLoadingFromSource);
+        }
     }
     handleClickNew () {
         // if the project is dirty, and user owns the project, we will autosave.
@@ -712,6 +741,12 @@ class MenuBar extends React.Component {
                         onClick={this.props.onClickAbout}
                         isRtl={this.props.isRtl}
                         depth={1}
+                    />
+                )}
+                {this.state.pendingDriveAction && (
+                    <GoogleDriveModal
+                        onCancel={this.handleDriveModalClose}
+                        onConnected={this.handleDriveConnected}
                     />
                 )}
             </Box>

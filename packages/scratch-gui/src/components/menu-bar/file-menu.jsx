@@ -170,9 +170,9 @@ const FileMenu = ({
                         onParentKeyDown={handleKeyDownOpenMenu}
                     >
                         <FormattedMessage
-                            defaultMessage="Load from Drive"
+                            defaultMessage="Load from Google Drive"
                             description="Menu bar item for loading a project from Google Drive"
-                            id="gui.menuBar.loadFromDrive"
+                            id="gui.menuBar.loadFromGoogleDrive"
                         />
                     </MenuItem>
                     <MenuItem
@@ -181,9 +181,9 @@ const FileMenu = ({
                         onParentKeyDown={handleKeyDownOpenMenu}
                     >
                         <FormattedMessage
-                            defaultMessage="Save to Drive"
+                            defaultMessage="Save to Google Drive"
                             description="Menu bar item for saving a project to Google Drive"
-                            id="gui.menuBar.saveToDrive"
+                            id="gui.menuBar.saveToGoogleDrive"
                         />
                     </MenuItem>
                 </MenuSection>
