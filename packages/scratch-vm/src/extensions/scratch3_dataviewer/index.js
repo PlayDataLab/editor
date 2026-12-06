@@ -20,6 +20,12 @@ const menuIconURI = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABTCAYAA
 
 const serverTimeoutMs = 10000; // 10 seconds (chosen arbitrarily).
 
+// Google keys of Playdata, used by the Google Sheets blocks and by Google Drive in scratch-gui
+// (webpack.config.js reads them from here). They are public, since they ship in the bundle:
+// access is limited by the key's restrictions in Google Cloud (APIs and websites).
+const GOOGLE_API_KEY = 'AIzaSyCTPaLgblydQybj5qtx1qHzI3-LK5LxYLc';
+const GOOGLE_CLIENT_ID = '19452802034-kq90f6mq1dlqfd91cusb5omrqrvh8gmu.apps.googleusercontent.com';
+
 class Scratch3DataViewerBlocks {
     static get EXTENSION_INFO_COLOR1 () {
         // rgb(10,186,181)
@@ -1146,13 +1152,9 @@ class Scratch3DataViewerBlocks {
         let urlBase = URL;
         if (googleSheets) {
             const spreadsheetId = googleSheets[1];
-            // eslint-disable-next-line no-undef
-            const googleAPIkey = process.env.NODE_ENV === 'production' ?
-                'AIzaSyA-P95wQTOv1exXluKxZBOb-3jGmUvYiFE' : // Prod
-                'AIzaSyCc2PwRrUNwXwCvQ-7cjkqeMcWcsoPlt5Q'; // Dev
             // Only what _convertGoogleSheetsToLists reads. The full response is many times larger.
             const fields = 'sheets.data.rowData.values(effectiveValue,formattedValue,userEnteredFormat.numberFormat)';
-            urlBase = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=${fields}&key=${googleAPIkey}`;
+            urlBase = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=${fields}&key=${GOOGLE_API_KEY}`;
         }
         return [urlBase, googleSheets && googleSheets.length > 0];
     }
@@ -1880,5 +1882,8 @@ class Scratch3DataViewerBlocks {
         return resolve;
     }
 }
+
+Scratch3DataViewerBlocks.GOOGLE_API_KEY = GOOGLE_API_KEY;
+Scratch3DataViewerBlocks.GOOGLE_CLIENT_ID = GOOGLE_CLIENT_ID;
 
 module.exports = Scratch3DataViewerBlocks;

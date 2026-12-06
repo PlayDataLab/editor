@@ -6,6 +6,14 @@ const Sprite = require('../../src/sprites/sprite.js');
 const RenderedTarget = require('../../src/sprites/rendered-target');
 const FakeRenderer = require('../fixtures/fake-renderer');
 
+// The Google API key only accepts requests from the Playdata sites. Browsers send the Referer
+// header by themselves; Node doesn't, so the tests send the local editor's one.
+const nodeFetch = global.fetch;
+global.fetch = (url, options = {}) => nodeFetch(url, {
+    ...options,
+    headers: {Referer: 'http://localhost:8601/', ...options.headers}
+});
+
 const setupDataViewer = () => {
     const rt = new Runtime();
     const fr = new FakeRenderer();

@@ -1,7 +1,7 @@
 /* global google, gapi */ // loaded on demand by loadGoogleScripts()
 import log from '../log';
 
-// Set in the `.env` file (see .env.example) and injected by webpack.config.js.
+// Defined in the data viewer extension (scratch-vm) and injected by webpack.config.js.
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
 const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/drive.file';

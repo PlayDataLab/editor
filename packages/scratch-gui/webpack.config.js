@@ -9,16 +9,8 @@ const ScratchWebpackConfigBuilder = require('scratch-webpack-configuration');
 
 // const STATIC_PATH = process.env.STATIC_PATH || '/static';
 
-// Local keys (e.g. Google Drive) come from `.env`, which is not committed (see .env.example).
-// Variables already set in the environment take precedence.
-try {
-    process.loadEnvFile(path.resolve(__dirname, '.env'));
-} catch (e) {
-    if (e.code !== 'ENOENT') throw e;
-}
-if (!process.env.GOOGLE_API_KEY || !process.env.GOOGLE_CLIENT_ID) {
-    console.warn('GOOGLE_API_KEY / GOOGLE_CLIENT_ID are not set: Google Drive will not work. See .env.example.');
-}
+// Playdata's Google keys (Google Drive) are kept next to the data viewer extension, which also uses them.
+const {GOOGLE_API_KEY, GOOGLE_CLIENT_ID} = require('../scratch-vm/src/extensions/scratch3_dataviewer/index.js');
 
 const commonHtmlWebpackPluginOptions = {
     // Google Tag Manager ID
@@ -111,8 +103,8 @@ const baseConfig = new ScratchWebpackConfigBuilder(
         'process.env.GA_ID': `"${process.env.GA_ID || 'UA-000000-01'}"`,
         'process.env.GTM_ENV_AUTH': `"${process.env.GTM_ENV_AUTH || ''}"`,
         'process.env.GTM_ID': process.env.GTM_ID ? `"${process.env.GTM_ID}"` : null,
-        'process.env.GOOGLE_API_KEY': JSON.stringify(process.env.GOOGLE_API_KEY || ''),
-        'process.env.GOOGLE_CLIENT_ID': JSON.stringify(process.env.GOOGLE_CLIENT_ID || '')
+        'process.env.GOOGLE_API_KEY': JSON.stringify(GOOGLE_API_KEY),
+        'process.env.GOOGLE_CLIENT_ID': JSON.stringify(GOOGLE_CLIENT_ID)
     }))
     .addPlugin(new CopyWebpackPlugin({
         patterns: [

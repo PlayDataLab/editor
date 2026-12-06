@@ -44,7 +44,6 @@ jobs:
         working-directory: packages/scratch-gui
         env:
           CI: 'true'
-          # Also selects the production Google API key in the data viewer extension.
           NODE_ENV: production
           BUILD_TYPE: dev
         run: npx webpack
