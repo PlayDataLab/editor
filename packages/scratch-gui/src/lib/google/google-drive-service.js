@@ -1,5 +1,7 @@
 /* global google, gapi */ // loaded on demand by loadGoogleScripts()
 import log from '../log';
+import {getProjectFilename} from '../../containers/sb3-downloader.jsx';
+import {projectTitleInitialState} from '../../reducers/project-title';
 
 // Defined in the data viewer extension (scratch-vm) and injected by webpack.config.js.
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
@@ -269,11 +271,12 @@ const noop = () => {};
  * Lets the user pick a Drive folder (or an existing .sb3) and saves the current project there.
  * Requires a valid sign-in (see hasValidToken and signIn).
  * @param {VirtualMachine} vm the Scratch VM holding the project.
- * @param {string} fileName the .sb3 file name (same as "Save to your computer").
+ * @param {string} projectTitle the project title, which names the .sb3 file as "Save to your computer" does.
  * @param {object} callbacks progress callbacks, used to show Scratch's "saving" alerts:
  *     onStarted, onSucceeded and onFailed.
  */
-export const saveToDrive = async (vm, fileName, {onStarted = noop, onSucceeded = noop, onFailed = noop} = {}) => {
+export const saveToDrive = async (vm, projectTitle, {onStarted = noop, onSucceeded = noop, onFailed = noop} = {}) => {
+    const fileName = getProjectFilename(projectTitle, projectTitleInitialState);
     const callbacks = {onStarted, onSucceeded, onFailed};
     try {
         const token = getToken();

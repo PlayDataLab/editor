@@ -152,7 +152,7 @@ export {
     closeSoundRecorder,
     closeTelemetryModal,
     closeTipsLibrary,
-    closeConnectionModal,
     openExamplesLibrary,
-    closeExamplesLibrary
+    closeExamplesLibrary,
+    closeConnectionModal
 };

@@ -17,9 +17,8 @@ import ShareButton from './share-button.jsx';
 import {ComingSoonTooltip} from '../coming-soon/coming-soon.jsx';
 import Divider from '../divider/divider.jsx';
 import SaveStatus from './save-status.jsx';
-import SB3Downloader, {getProjectFilename} from '../../containers/sb3-downloader.jsx';
+import SB3Downloader from '../../containers/sb3-downloader.jsx';
 import InlineMessages from '../../containers/inline-messages.jsx';
-import {projectTitleInitialState} from '../../reducers/project-title';
 import ProjectWatcher from '../../containers/project-watcher.jsx';
 import ProjectTitleInput from './project-title-input.jsx';
 import AuthorInfo from './author-info.jsx';
@@ -31,7 +30,7 @@ import EditMenu from './edit-menu.jsx';
 import ModeMenu from './mode-menu.jsx';
 import AboutMenu from './about-menu.jsx';
 
-import {openTipsLibrary, openDebugModal, openExamplesLibrary} from '../../reducers/modals';
+import {openTipsLibrary, openDebugModal} from '../../reducers/modals';
 import {closeAlertWithId, showAlertWithTimeout} from '../../reducers/alerts';
 import {setPlayer} from '../../reducers/mode';
 import {
@@ -68,7 +67,6 @@ import profileIcon from './icon--profile.png';
 import remixIcon from './icon--remix.svg';
 import dropdownCaret from './dropdown-caret.svg';
 import debugIcon from '../debug-modal/icons/icon--debug.svg';
-import examplesIcon from './icon--examples.svg';
 
 import scratchLogo from './playdata-logo.png';
 import scratchLogoAndroid from './scratch-logo-android.svg';
@@ -80,6 +78,7 @@ import oldtimeyLogo from './oldtimey-logo.svg';
 import sharedMessages from '../../lib/shared-messages';
 import {hasValidToken, saveToDrive, openFromDrive} from '../../lib/google/google-drive-service.js';
 import GoogleDriveModal from '../../containers/google-drive-modal.jsx';
+import ExamplesButton from './examples-button.jsx';
 
 import {AccountMenuOptionsPropTypes} from '../../lib/account-menu-options';
 import AccountMenu from './account-menu.jsx';
@@ -89,11 +88,6 @@ const ariaMessages = defineMessages({
         id: 'gui.menuBar.tutorialsLibrary',
         defaultMessage: 'Tutorials',
         description: 'accessibility text for the tutorials button'
-    },
-    examples: {
-        id: 'gui.menuBar.examplesLibrary',
-        defaultMessage: 'Examples',
-        description: 'accessibility text for the examples button'
     },
     debug: {
         id: 'gui.menuBar.debug',
@@ -183,11 +177,11 @@ class MenuBar extends React.Component {
             'handleKeyPress',
             'handleRestoreOption',
             'getSaveToComputerHandler',
-            'restoreOptionMessage',
             'handleSaveToDrive',
             'handleLoadFromDrive',
             'handleDriveConnected',
-            'handleDriveModalClose'
+            'handleDriveModalClose',
+            'restoreOptionMessage'
         ]);
         this.state = {
             // Drive action ('save' or 'load') waiting for the user to sign in to Google
@@ -224,9 +218,7 @@ class MenuBar extends React.Component {
     runDriveAction (action) {
         if (action === 'save') {
             // Reuse Scratch's "Saving project…" / "Project saved." messages.
-            // Same file name as "Save to your computer".
-            const fileName = getProjectFilename(this.props.projectTitle, projectTitleInitialState);
-            saveToDrive(this.props.vm, fileName, {
+            saveToDrive(this.props.vm, this.props.projectTitle, {
                 onStarted: this.props.onShowSavingAlert,
                 onSucceeded: this.props.onShowSaveSuccessAlert,
                 onFailed: this.props.onCloseSavingAlert
@@ -537,19 +529,7 @@ class MenuBar extends React.Component {
                     </div>
                     <Divider className={classNames(styles.divider)} />
                     <div className={styles.fileGroup}>
-                        <button
-                            aria-label={this.props.intl.formatMessage(ariaMessages.examples)}
-                            className={classNames(styles.menuBarItem, styles.noOffset, styles.hoverable)}
-                            onClick={this.props.onOpenExamplesLibrary}
-                        >
-                            <img
-                                className={styles.helpIcon}
-                                src={examplesIcon}
-                            />
-                            <span className={styles.tutorialsLabel}>
-                                <FormattedMessage {...ariaMessages.examples} />
-                            </span>
-                        </button>
+                        <ExamplesButton />
                         <button
                             aria-label={this.props.intl.formatMessage(ariaMessages.tutorials)}
                             className={
@@ -585,13 +565,12 @@ class MenuBar extends React.Component {
                 logged in, and whether a session is available to log in with */}
                 <div className={styles.accountInfoGroup}>
                     <div className={styles.menuBarItem}>
+                        {/* PlayData: without saving to the Scratch server there is no SaveStatus, which shows the
+                            inline messages, so show them here (e.g. "Saving project…" when saving to Google Drive) */}
+                        {!this.props.canSave && <InlineMessages />}
                         {this.props.canSave ? (
                             <SaveStatus className={classNames(styles.hoverable, styles.menuBarItem)} />
-                        ) : (
-                            // Without Scratch's server saving, still show inline messages (e.g. Drive saves)
-                            <InlineMessages />
-                        )}
-                        {!this.props.canSave && this.props.showSaveToComputer && (
+                        ) : this.props.showSaveToComputer && (
                             <SB3Downloader>{(className, downloadProjectCallback) => (
                                 <button
                                     className={classNames(className, styles.hoverable, styles.menuBarItem)}
@@ -811,7 +790,6 @@ MenuBar.propTypes = {
     onLogOut: PropTypes.func,
     onOpenRegistration: PropTypes.func,
     onOpenTipLibrary: PropTypes.func,
-    onOpenExamplesLibrary: PropTypes.func,
     onShowSavingAlert: PropTypes.func,
     onShowSaveSuccessAlert: PropTypes.func,
     onCloseSavingAlert: PropTypes.func,
@@ -894,7 +872,6 @@ const mapStateToProps = (state, ownProps) => {
 const mapDispatchToProps = (dispatch, ownProps) => ({
     autoUpdateProject: () => dispatch(autoUpdateProject()),
     onOpenTipLibrary: () => dispatch(openTipsLibrary()),
-    onOpenExamplesLibrary: () => dispatch(openExamplesLibrary()),
     onShowSavingAlert: () => showAlertWithTimeout(dispatch, 'saving'),
     onShowSaveSuccessAlert: () => showAlertWithTimeout(dispatch, 'saveSuccess'),
     onCloseSavingAlert: () => dispatch(closeAlertWithId('saving')),
