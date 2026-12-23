@@ -10,7 +10,28 @@ const ScratchWebpackConfigBuilder = require('scratch-webpack-configuration');
 // const STATIC_PATH = process.env.STATIC_PATH || '/static';
 
 // Playdata's Google keys (Google Drive) are kept next to the data viewer extension, which also uses them.
-const {GOOGLE_API_KEY, GOOGLE_CLIENT_ID} = require('../scratch-vm/src/extensions/scratch3_dataviewer/index.js');
+const fs = require('fs');
+
+const dataViewerPath = path.resolve(
+    __dirname,
+    '../scratch-vm/src/extensions/scratch3_dataviewer/index.js'
+);
+
+const dataViewerSource = fs.readFileSync(dataViewerPath, 'utf8');
+
+const googleApiKeyMatch = dataViewerSource.match(
+    /const GOOGLE_API_KEY = ['"]([^'"]*)['"]/
+);
+const googleClientIdMatch = dataViewerSource.match(
+    /const GOOGLE_CLIENT_ID = ['"]([^'"]*)['"]/
+);
+
+if (!googleApiKeyMatch || !googleClientIdMatch) {
+    throw new Error('Could not find Google credentials in scratch3_dataviewer/index.js');
+}
+
+const GOOGLE_API_KEY = googleApiKeyMatch[1];
+const GOOGLE_CLIENT_ID = googleClientIdMatch[1];
 
 const commonHtmlWebpackPluginOptions = {
     // Google Tag Manager ID
@@ -73,6 +94,13 @@ const baseConfig = new ScratchWebpackConfigBuilder(
             // for the real path, so without this the dev server never sees edits to the workspace packages.
             followSymlinks: true
         }
+    })
+    .addModuleRule({
+    	test: /\.csv$/i,
+    	type: 'asset/resource',
+    	generator: {
+        	filename: 'static/data/[name][contenthash][ext]'
+    	}
     })
     .addModuleRule({
         test: /\.[cm]?jsx?$/,

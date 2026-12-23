@@ -26,6 +26,23 @@ const serverTimeoutMs = 10000; // 10 seconds (chosen arbitrarily).
 const GOOGLE_API_KEY = 'AIzaSyCTPaLgblydQybj5qtx1qHzI3-LK5LxYLc';
 const GOOGLE_CLIENT_ID = '19452802034-kq90f6mq1dlqfd91cusb5omrqrvh8gmu.apps.googleusercontent.com';
 
+
+
+const TEMPLATE_CSV_FILES = {
+    en: {
+	earthquakes: require('./data/en/earthquakes.csv'),
+        temperature: require('./data/en/temperature.csv'),
+        weather: require('./data/en/weather.csv')
+    },
+
+    'pt-br': {
+        earthquakes: require('./data/pt-br/earthquakes.csv'),
+        temperature: require('./data/pt-br/temperature.csv'),
+        weather: require('./data/pt-br/weather.csv')
+    }
+};
+
+
 class Scratch3DataViewerBlocks {
     static get EXTENSION_INFO_COLOR1 () {
         // rgb(10,186,181)
@@ -759,30 +776,21 @@ class Scratch3DataViewerBlocks {
                         id: 'dataviewer.menu.menuTemplates.earthquake',
                         default: this.TEMPLATE_EARTHQUAKE
                     }),
-                    value: formatMessage({
-                        id: 'dataviewer.menu.menuTemplates.earthquakeLink',
-                        default: 'https://docs.google.com/spreadsheets/d/1YqHhKIs2uNryv2IMfYBilXAagVAS1BqsiT95Cm-hBQM/edit?usp=drive_link'
-                    })
+                    value: 'earthquakes',
                 },
                 {
                     text: formatMessage({
                         id: 'dataviewer.menu.menuTemplates.temperature',
                         default: this.TEMPLATE_TEMPERATURE
                     }),
-                    value: formatMessage({
-                        id: 'dataviewer.menu.menuTemplates.temperatureLink',
-                        default: 'https://docs.google.com/spreadsheets/d/1vL6sFAHr7dzrtwyxJ0X6CWzj0Yk5A_6Hh66MYVtPgzg/edit?usp=drive_link'
-                    })
+                    value: 'temperature',
                 },
                 {
                     text: formatMessage({
                         id: 'dataviewer.menu.menuTemplates.weather',
                         default: this.TEMPLATE_WEATHER
                     }),
-                    value: formatMessage({
-                        id: 'dataviewer.menu.menuTemplates.weatherLink',
-                        default: 'https://docs.google.com/spreadsheets/d/1exvlOAldvEyY2CFPZSKUEgcEhfRmJRbFK3mEN-WI864/edit?usp=drive_link'
-                    })
+                    value: 'weather',
                 }
             ],
             statisticFunctions: [
@@ -1347,11 +1355,46 @@ class Scratch3DataViewerBlocks {
         }
     }
 
-    createListsFromTemplates (args) {
-        args.URL = args.TEMPLATE;
-        return this.createListsFromURL(args);
-    }
+	createListsFromTemplates (args) {
+		if (!args || !args.TEMPLATE) {
+			console.warn('No CSV template provided.');
+			return;
+		}
 
+		const locale = String(formatMessage.setup().locale || 'en')
+		const templates = TEMPLATE_CSV_FILES[locale] || TEMPLATE_CSV_FILES.en;
+		const url = templates[args.TEMPLATE];
+
+		if (!url) {
+			console.warn('Unknown CSV template:', args.TEMPLATE);
+			return;
+		}
+
+		return this._download(url).then(csv => {
+			const lists = this._convertCSVToLists(csv);
+
+			for (const [key, value] of Object.entries(lists)) {
+				this._data(key).value = value;
+				this._data(key)._monitorUpToDate = false;
+			}
+
+			const deleteMyList = Object.keys(lists).length > 0;
+
+			if (this._data(this.MY_LIST_ID).value.length === 0 && deleteMyList) {
+				this.dataBlocks.hideList({
+					LIST: {id: this.MY_LIST_ID}
+				});
+
+				const stage = this._runtime.getTargetForStage();
+				stage.deleteVariable(this.MY_LIST_ID);
+			}
+
+			this._runtime.requestToolboxExtensionsUpdate();
+		}).catch(error => {
+			console.error('Failed to load CSV template:', error);
+		});
+	}
+	
     readThingSpeakData (args) {
         if (args.CHANNEL && args.FIELD) {
             const channel = args.CHANNEL;
